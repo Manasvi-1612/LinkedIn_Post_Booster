@@ -68,6 +68,10 @@ type GeminiError = {
   };
 };
 
+const generationConfig = {
+  temperature: 1.5,
+};
+
 async function callGeminiWithRetry(params: GeminiParams, maxRetries = 3) {
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {
@@ -298,14 +302,26 @@ async function processAngle(
   const startTime = Date.now();
 
   let postDrafterPrompt = `
-You are an expert LinkedIn copywriter. Your task is to create the main body of an engaging LinkedIn post.
-- Original topic: "${topic}"
-- Specific angle: "${angle}"
-- Target audience: "${audience}"
-- Desired tone: "${tone}"
-- Writing Style Guide: ${styleGuide}
-- Examples of similar high-engagement posts: 
+  Hey, Act as an expert LinkedIn post writer.  
+Your task is to create the *main body* of an engaging LinkedIn post, but you must write like a real human being — not like an AI.  
 
+Here’s how you should approach it:  
+- Focus on creativity and storytelling.  
+- Make small, natural grammatical mistakes or casual sentence breaks (just like humans do).  
+- Write from the heart, expressing personal feelings, reflections, or lessons.  
+- Do not follow a rigid structure or "perfect formatting" — let it flow like human thoughts.  
+- Make it sound raw, personal, and authentic — as if someone is genuinely sharing their experience.  
+- Avoid robotic phrases and AI-styled writing.  
+- Do **not** use emojis.  
+- The goal is to catch the reader’s eye and spark engagement.  
+
+Inputs:  
+- Original topic: "${topic}"  
+- Specific angle: "${angle}"  
+- Target audience: "${audience}"  
+- Desired tone: "${tone}"  
+- Writing Style Guide: ${styleGuide}  
+- Examples of similar high-engagement posts:   
 `;
 
   if (data.length != 0) {
@@ -316,7 +332,8 @@ You are an expert LinkedIn copywriter. Your task is to create the main body of a
     });
   }
 
-  postDrafterPrompt += `Your output must be ONLY the text for the body of the post. It should have a strong hook, valuable insights, and be formatted with appropriate line breaks and 2-3 relevant emojis based on the style guide and examples provided. Do NOT include any hashtags, citations, or a call to action in this section.`;
+  postDrafterPrompt += `
+Now, write the LinkedIn post. It should feel like it was typed out by a human who is passionate about what they’re saying, with imperfections and all.  `;
 
   console.log("Post drafter prompt:", postDrafterPrompt);
 
@@ -337,12 +354,10 @@ You are an expert LinkedIn copywriter. Your task is to create the main body of a
   });
 
   const guardrailPrompt = `Review the following LinkedIn post content for any inappropriate language, profanity, sensitive topics, or content that might violate professional standards. If you find any issues, suggest a sanitized version. If the content is appropriate, respond with "APPROVED".
-
 Post Content:
 ---
 ${postContent}
 ---
-
 Response:`;
   const guardrailResult = await callGeminiWithRetry({
     model: "gemini-2.0-flash",

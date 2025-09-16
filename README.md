@@ -6,6 +6,7 @@ An advanced content generation tool that leverages an agentic AI workflow to cre
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
+[![Apify](https://img.shields.io/badge/Apify-000000?style=for-the-badge&logo=apify&logoColor=white)](https://apify.com/)
 
 ## PLay the Video 
 [![Watch the video](https://img.youtube.com/vi/OTUC-7jyjm8/maxresdefault.jpg)](https://youtu.be/OTUC-7jyjm8)
