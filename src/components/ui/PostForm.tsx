@@ -137,15 +137,23 @@ export function PostForm({
           disabled={isLoading}
         />
       </div>
-
-      <div className="grid gap-2">
-        <Label htmlFor="styleUrl">Import your style of your preferred creator by providing URL(Optional)</Label>
-        <Input
-          id="styleUrl"
-          name="styleUrl"
-          placeholder="Paste a LinkedIn post URL to copy its style"
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="styleUrl">LinkedIn Post Style Url(Optional)</Label>
+          <Input
+            id="styleUrl"
+            name="styleUrl"
+            placeholder="Import your style of your preferred creator by providing URL"
+            disabled={isLoading}
+            type="url"
+          />
+        </div>
+        <SelectWithCustom
+          name="background"
+          label="What defines you the best"
+          placeholder="Select or add custom"
+          options={["Developer", "Marketer", "Recruiter", "Product Manager", "Content Creator"]}
           disabled={isLoading}
-          type="url"
         />
       </div>
 

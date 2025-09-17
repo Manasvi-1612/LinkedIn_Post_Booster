@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import * as cheerio from "cheerio";
 
 import { ApifyClient } from "apify-client";
+import OpenAI from "openai";
 
 const genAI = new GoogleGenAI({
   apiKey: process.env.GOOGLE_API_KEY,
@@ -10,6 +11,11 @@ const genAI = new GoogleGenAI({
 
 const client = new ApifyClient({
   token: process.env.API_TOKEN,
+});
+
+const openai = new OpenAI({
+  baseURL: "https://openrouter.ai/api/v1",
+  apiKey: process.env.OPENROUTER_API_KEY, // Your OpenRouter API key
 });
 
 type StreamData = {
@@ -53,7 +59,7 @@ async function scrapeContent(url: string): Promise<string> {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 type GeminiParams = {
-  model: string;
+  model?: string;
   contents: { role: string; parts: { text: string }[] }[];
   config?: { responseMimeType: string };
   tools?: Tool[];
@@ -68,14 +74,13 @@ type GeminiError = {
   };
 };
 
-const generationConfig = {
-  temperature: 1.5,
-};
-
 async function callGeminiWithRetry(params: GeminiParams, maxRetries = 3) {
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {
-      return await genAI.models.generateContent(params);
+      return await genAI.models.generateContent({
+        model: params.model ?? process.env.GEMINI_MODEL ?? "gemini-2.0-flash",
+        ...params,
+      });
     } catch (error: unknown) {
       const geminiError = error as GeminiError;
 
@@ -103,29 +108,56 @@ const scrapePost = async ({ topic }: { topic: string }) => {
       keyword: topic,
       sort_type: "relevance",
       date_filter: "past-month",
-      limit: 20,
+      limit: 10,
     };
 
     console.log("Running Apify actor...");
 
-    const run = await client.actor("5QnEH5N71IK2mFLrP").call(input);
+    const run = await client
+      .actor(process.env.APIFY_ACTOR_ID ?? "")
+      .call(input);
 
     console.log("Results from dataset");
     const { items } = await client.dataset(run.defaultDatasetId).listItems();
 
-    const data = items.filter((item: any) => {
-      return item.stats.total_reactions >= 10;
-    });
+    const topPosts = items
+      .filter((item: any) => item.stats?.total_reactions > 0) // Only posts with reactions
+      .sort(
+        (a: any, b: any) => b.stats.total_reactions - a.stats.total_reactions
+      )
+      .slice(0, 3); // Get only top 3
 
-    return data;
+    return topPosts;
   } catch (error) {
     console.log("Error in input creation:", error);
     return [];
   }
 };
 
+async function callClaudeWithRetry({
+  model,
+  content,
+}: {
+  model?: string;
+  content: string;
+}) {
+  try {
+    const completion = await openai.chat.completions.create({
+      model: model ?? "anthropic/claude-sonnet-4",
+      messages: [{ role: "user", content: content }],
+      temperature: 0.5,
+    });
+
+    console.log("Claude Generation:", completion.choices[0].message.content);
+    return completion;
+  } catch (error) {
+    console.error("Error:", error);
+    throw error;
+  }
+}
+
 export async function POST(req: NextRequest) {
-  const { topic, tone, audience, cta, styleUrl } = await req.json();
+  const { topic, tone, audience, cta, styleUrl, background } = await req.json();
 
   if (!topic) {
     return new Response(JSON.stringify({ error: "Topic is required" }), {
@@ -158,7 +190,6 @@ export async function POST(req: NextRequest) {
   Style Guide Summary:`;
 
             const styleResult = await callGeminiWithRetry({
-              model: "gemini-2.0-flash",
               contents: [
                 { role: "user", parts: [{ text: styleAnalysisPrompt }] },
               ],
@@ -179,7 +210,7 @@ export async function POST(req: NextRequest) {
           thought: "3. Brainstorming Angles...\n",
         });
         const plannerPrompt = `
-  As a world-class content strategist, your task is to analyze the topic "${topic}" for a target audience of ${audience}.
+  As a world-class content strategist, your task is to analyze the topic "${topic}" for a target audience of ${audience} and your background/department/role is ${background}.
   Your goal is to brainstorm and then finalize 2 unique, compelling angles for LinkedIn posts.
   Think step-by-step through the process:
   1. Identify the core concepts of the topic.
@@ -190,7 +221,6 @@ export async function POST(req: NextRequest) {
   `;
         // Prompt Generation
         const plannerResult = await callGeminiWithRetry({
-          model: "gemini-2.0-flash",
           contents: [{ role: "user", parts: [{ text: plannerPrompt }] }],
           config: { responseMimeType: "application/json" },
         });
@@ -210,7 +240,7 @@ export async function POST(req: NextRequest) {
         });
         const generatedPosts = [];
 
-        const data = await scrapePost(topic);
+        const data = await scrapePost({ topic });
 
         if (data.length === 0) {
           console.log("No relevant posts found for inspiration.");
@@ -231,7 +261,8 @@ export async function POST(req: NextRequest) {
             tone,
             styleGuide,
             cta,
-            controller
+            controller,
+            background
           );
           generatedPosts.push(post);
 
@@ -297,83 +328,64 @@ async function processAngle(
   tone: string,
   styleGuide: string,
   cta: string,
-  controller: ReadableStreamDefaultController<Uint8Array>
+  controller: ReadableStreamDefaultController<Uint8Array>,
+  background: string
 ): Promise<Post> {
   const startTime = Date.now();
 
-  let postDrafterPrompt = `
-  Hey, Act as an expert LinkedIn post writer.  
-Your task is to create the *main body* of an engaging LinkedIn post, but you must write like a real human being — not like an AI.  
+  let postDrafterPrompt = `Hey, Act as an expert LinkedIn post writer. Your task is to create the main body of an engaging LinkedIn post, but you must write like a real human being — not like an AI. 
+  Here's how you should approach it:
+- Focus on creativity and storytelling.
+- Make small, natural grammatical mistakes or casual sentence breaks (just like humans do).
+- Write from the heart, expressing personal feelings, reflections, or lessons. 
+- Do not follow a rigid structure or "perfect formatting"
+— let it flow like human thoughts. 
+- Make it sound raw, personal, and authentic as if someone is genuinely sharing their experience.
+- Avoid overused AI buzzwords and clichés (for example: "analyze mountains of data", "God-like LLMs", "revolutionize everything"). If referencing AI, be specific and concrete (for example: "fine-tuning with domain data", "iterating prompts", "data pipeline issues").
+- Do not use emojis. 
+- The goal is to catch the reader's eye and spark engagement. 
+- Generate a post that reflects the writer's personal background (${background}), experiences, and perspective, making it feel authentic and unique to them.
+- Avoid being overly formal or polished, and since this is a LinkedIn post, keep it plain text only 
+— do not use any styling or formatting symbols like *, _, or markdown.
+- Tailor the post to the target audience and reflect the writer’s background and role.
 
-Here’s how you should approach it:  
-- Focus on creativity and storytelling.  
-- Make small, natural grammatical mistakes or casual sentence breaks (just like humans do).  
-- Write from the heart, expressing personal feelings, reflections, or lessons.  
-- Do not follow a rigid structure or "perfect formatting" — let it flow like human thoughts.  
-- Make it sound raw, personal, and authentic — as if someone is genuinely sharing their experience.  
-- Avoid robotic phrases and AI-styled writing.  
-- Do **not** use emojis.  
-- The goal is to catch the reader’s eye and spark engagement.  
+Inputs:
+- Original topic: "${topic}"
+- Writer background / department / role: ${background}
+- Specific angle: "${angle}"
+- Target audience: "${audience}"
+- Desired tone: "${tone}"
+- Writing style guide / constraints: ${styleGuide}
+- Call to action: "${cta}"  (If empty, include a relevant CTA as described.)
 
-Inputs:  
-- Original topic: "${topic}"  
-- Specific angle: "${angle}"  
-- Target audience: "${audience}"  
-- Desired tone: "${tone}"  
-- Writing Style Guide: ${styleGuide}  
-- Examples of similar high-engagement posts:   
+Output requirements:
+- Produce a single LinkedIn post (only the post body). Plain text only.
+- Length: ~100-200 words unless otherwise instructed.
+- Do not output any meta commentary, headings, tags, or formatting—only the post text.
 `;
 
-  if (data.length != 0) {
-    data = data.slice(0, 3); // Limit to top 3 posts to avoid prompt bloat
-    data.forEach((item: any, index: number) => {
-      console.log(`Post ${index + 1} to prompt: ${item.text} \n`);
-      postDrafterPrompt += `Post ${index + 1}: ${item.text} \n`;
-    });
-  }
+  data.forEach((item: any, index: number) => {
+    console.log(`Post ${index + 1} to prompt: ${item.text} \n`);
+    postDrafterPrompt += `Post ${index + 1}: ${item.text} \n`;
+  });
 
   postDrafterPrompt += `
-Now, write the LinkedIn post. It should feel like it was typed out by a human who is passionate about what they’re saying, with imperfections and all.  `;
+  Now, write the LinkedIn post. It should feel like it was typed out by a human who is passionate about what they’re saying, with imperfections and all.  `;
 
   console.log("Post drafter prompt:", postDrafterPrompt);
 
-  const drafterResult = await callGeminiWithRetry({
-    model: "gemini-2.0-flash",
-    contents: [{ role: "user", parts: [{ text: postDrafterPrompt }] }],
+  const drafterResult = await callClaudeWithRetry({
+    content: postDrafterPrompt,
   });
 
-  let postContent = drafterResult.text || "";
-  const usageMetadata = drafterResult.usageMetadata;
+  console.log("Drafter result:", drafterResult);
+
+  const postContent = drafterResult.choices[0].message.content || "";
+  const usage = drafterResult.usage;
 
   sendStreamedData(controller, {
     thought: `   - Post drafted for angle: "${angle}"\n`,
   });
-
-  sendStreamedData(controller, {
-    thought: "   - Applying quality guardrail...\n",
-  });
-
-  const guardrailPrompt = `Review the following LinkedIn post content for any inappropriate language, profanity, sensitive topics, or content that might violate professional standards. If you find any issues, suggest a sanitized version. If the content is appropriate, respond with "APPROVED".
-Post Content:
----
-${postContent}
----
-Response:`;
-  const guardrailResult = await callGeminiWithRetry({
-    model: "gemini-2.0-flash",
-    contents: [{ role: "user", parts: [{ text: guardrailPrompt }] }],
-  });
-  const guardrailResponse = (guardrailResult.text || "").trim();
-  if (guardrailResponse !== "APPROVED") {
-    sendStreamedData(controller, {
-      thought: `   - Content flagged and sanitized: ${guardrailResponse}\n`,
-    });
-    postContent = guardrailResponse;
-  } else {
-    sendStreamedData(controller, {
-      thought: "   - Content approved by guardrail.\n",
-    });
-  }
 
   sendStreamedData(controller, {
     thought: "   - Generating A/B test hooks...\n",
@@ -381,7 +393,7 @@ Response:`;
   const firstSentence = (postContent || "").split("\n")[0];
 
   const questionHookResult = await callGeminiWithRetry({
-    model: "gemini-2.0-flash",
+    model: "gemini-2.5-flash-lite",
     contents: [
       {
         role: "user",
@@ -394,16 +406,16 @@ Response:`;
     ],
   });
 
-  await sleep(1000); // Add delay between calls
+  await sleep(1000);
 
   const statementHookResult = await callGeminiWithRetry({
-    model: "gemini-2.0-flash",
+    model: "gemini-2.5-flash-lite",
     contents: [
       {
         role: "user",
         parts: [
           {
-            text: `Rewrite this opening line as a bold or surprising statement: "${firstSentence}"`,
+            text: `Rewrite this opening line as a surprising statement: "${firstSentence}"`,
           },
         ],
       },
@@ -426,7 +438,7 @@ Examples of similar high-engagement posts hashtags:
 `;
 
   if (data.length != 0) {
-    data = data.slice(0, 3); // Limit to top 3 posts to avoid prompt bloat
+    data = data.slice(0, 3);
     data.forEach((item: any, index: number) => {
       hashtagPrompt += `Post ${index + 1} : ${item.hashtags} \n`;
     });
@@ -444,7 +456,7 @@ Examples of similar high-engagement posts hashtags:
   console.log("Hashtag prompt:", hashtagPrompt);
 
   const hashtagResult = await callGeminiWithRetry({
-    model: "gemini-2.0-flash",
+    model: "gemini-2.5-flash-lite",
     contents: [{ role: "user", parts: [{ text: hashtagPrompt }] }],
     tools: [hashtagTool],
   });
@@ -469,8 +481,7 @@ Examples of similar high-engagement posts hashtags:
     finalCta,
     metadata: {
       generationTime: endTime - startTime,
-      tokens:
-        usageMetadata?.totalTokenCount || Math.round(postContent.length / 4),
+      tokens: usage?.total_tokens || Math.round(postContent.length / 4),
     },
   };
 }

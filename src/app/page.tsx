@@ -85,7 +85,7 @@ export default function Page() {
     <main className="flex flex-col items-center w-full min-h-screen p-4 md:p-8 gap-8">
       {/* Container for Form and Header with a constrained width */}
       <div className="w-full max-w-2xl flex flex-col gap-8">
-        <header className="text-center">
+        <header className="text-center space-x-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground mb-2">
             <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
             Post Booster
