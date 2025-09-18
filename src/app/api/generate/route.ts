@@ -347,7 +347,7 @@ async function processAngle(
 - Generate a post that reflects the writer's personal background (${background}), experiences, and perspective, making it feel authentic and unique to them.
 - Avoid being overly formal or polished, and since this is a LinkedIn post, keep it plain text only 
 — do not use any styling or formatting symbols like *, _, or markdown.
-- Tailor the post to the target audience and reflect the writer’s background and role.
+- Tailor the post to the target audience and reflect the writer's background and role.
 
 Inputs:
 - Original topic: "${topic}"
@@ -360,7 +360,7 @@ Inputs:
 
 Output requirements:
 - Produce a single LinkedIn post (only the post body). Plain text only.
-- Length: ~100-200 words unless otherwise instructed.
+- Length: ~100-150 words unless otherwise instructed.
 - Do not output any meta commentary, headings, tags, or formatting—only the post text.
 `;
 
