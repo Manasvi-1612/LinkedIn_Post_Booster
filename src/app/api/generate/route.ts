@@ -217,6 +217,7 @@ export async function POST(req: NextRequest) {
   2. Consider the audience's pain points, interests, and knowledge level.
   3. Brainstorm a list of potential angles (e.g., a contrarian take, a case study, a future prediction, a practical guide).
   4. Select the top 2 angles that are most likely to generate engagement.
+  5. Do not use any styling or formatting symbols like *, _, or markdown.
   After your thought process, provide ONLY the final 2 angles as a clean JSON array of strings: ["Angle 1", "Angle 2"].
   `;
         // Prompt Generation
@@ -342,12 +343,13 @@ async function processAngle(
 — let it flow like human thoughts. 
 - Make it sound raw, personal, and authentic as if someone is genuinely sharing their experience.
 - Avoid overused AI buzzwords and clichés (for example: "analyze mountains of data", "God-like LLMs", "revolutionize everything"). If referencing AI, be specific and concrete (for example: "fine-tuning with domain data", "iterating prompts", "data pipeline issues").
-- Do not use emojis. 
+- Make a proper use of emojis, but don't overdo it.
 - The goal is to catch the reader's eye and spark engagement. 
 - Generate a post that reflects the writer's personal background (${background}), experiences, and perspective, making it feel authentic and unique to them.
 - Avoid being overly formal or polished, and since this is a LinkedIn post, keep it plain text only 
 — do not use any styling or formatting symbols like *, _, or markdown.
 - Tailor the post to the target audience and reflect the writer's background and role.
+- if there is style guide provided, incorporate elements of that style into the post.
 
 Inputs:
 - Original topic: "${topic}"
@@ -358,9 +360,9 @@ Inputs:
 - Writing style guide / constraints: ${styleGuide}
 - Call to action: "${cta}"  (If empty, include a relevant CTA as described.)
 
-Output requirements:
+Message Formate:
+- **  IMPORTANT NOTE ** Length of the post MUSTNOT EXCEED more then 120 words.
 - Produce a single LinkedIn post (only the post body). Plain text only.
-- Length: ~100-150 words unless otherwise instructed.
 - Do not output any meta commentary, headings, tags, or formatting—only the post text.
 `;
 
