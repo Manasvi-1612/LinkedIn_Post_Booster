@@ -38,7 +38,7 @@ export default function Page() {
       }
     }
     checkHealth()
-  }, )
+  },)
 
   async function handleSubmit(formData: FormData) {
     if (isLoading) return
@@ -46,6 +46,7 @@ export default function Page() {
     setIsLoading(true)
 
     try {
+
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -114,7 +115,7 @@ export default function Page() {
               onSubmit={handleSubmit}
               isLoading={isLoading}
               submitButton={
-                <Button className="w-full md:w-auto" disabled={isLoading} variant="secondary">
+                <Button type="submit" className="w-full md:w-auto" disabled={isLoading} variant="secondary">
                   {isLoading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />

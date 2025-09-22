@@ -8,6 +8,18 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Plus } from "lucide-react"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+
 
 type SelectWithCustomProps = {
   name: string
@@ -100,16 +112,60 @@ export function PostForm({
 }) {
   const formRef = useRef<HTMLFormElement>(null)
 
+  const [linkedinUrl, setLinkedinUrl] = useState("");
+
   return (
     <form
       ref={formRef}
+      onChange={() => {
+        console.log(formRef.current?.elements);
+      }}
       onSubmit={(e) => {
         e.preventDefault()
         const fd = new FormData(e.currentTarget)
+        fd.set("linkedinUrl", linkedinUrl);
         onSubmit(fd)
       }}
       className="grid gap-4"
     >
+      <div className="flex items-center justify-end">
+        <Dialog>
+          <DialogTrigger className="p-3 rounded-full bg-accent/90 transition-colors">
+            <Plus className="size-4" />
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Customize AI</DialogTitle>
+              <DialogDescription>
+                You can now import your style or that of your preferred creator by providing the LinkedIn profile URL 👇
+                <br />
+                Your URL should look like this ⤵
+              </DialogDescription>
+              <Input
+                id="linkedinUrl"
+                name="linkedinUrl"
+                value={linkedinUrl}
+                onChange={(e) => {
+                  setLinkedinUrl(e.target.value);
+                  console.log(e.target.value);
+                }}
+                placeholder="e.g. https://www.linkedin.com/in/johndoe/"
+                type="url"
+                disabled={isLoading}
+                className="mt-2 cursor-pointer"
+              />
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="secondary">
+                  Apply
+                </Button>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
       <div className="grid gap-2">
         <Label htmlFor="topic">What do you want to post</Label>
         <Input
@@ -169,6 +225,6 @@ export function PostForm({
       </div>
 
       <div className="flex items-center justify-end">{submitButton}</div>
-    </form>
+    </form >
   )
 }

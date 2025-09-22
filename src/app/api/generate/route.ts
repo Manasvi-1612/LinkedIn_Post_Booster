@@ -114,7 +114,7 @@ const scrapePost = async ({ topic }: { topic: string }) => {
     console.log("Running Apify actor...");
 
     const run = await client
-      .actor(process.env.APIFY_ACTOR_ID ?? "")
+      .actor(process.env.APIFY_SEARCH_AI ?? "")
       .call(input);
 
     console.log("Results from dataset");
@@ -130,6 +130,28 @@ const scrapePost = async ({ topic }: { topic: string }) => {
     return topPosts;
   } catch (error) {
     console.log("Error in input creation:", error);
+    return [];
+  }
+};
+
+const scrapeProfilePosts = async ({ linkedinUrl }: { linkedinUrl: string }) => {
+  try {
+    const input = {
+      username: linkedinUrl,
+      limit: 5,
+    };
+
+    console.log("Running Apify actor for profile posts...");
+
+    const run = await client
+      .actor(process.env.APIFY_PROFILE_AI ?? "")
+      .call(input);
+
+    console.log("Results from dataset");
+    const { items } = await client.dataset(run.defaultDatasetId).listItems();
+    return items;
+  } catch (error) {
+    console.log("Error in profile scraping:", error);
     return [];
   }
 };
@@ -157,7 +179,8 @@ async function callClaudeWithRetry({
 }
 
 export async function POST(req: NextRequest) {
-  const { topic, tone, audience, cta, styleUrl, background } = await req.json();
+  const { topic, tone, audience, cta, styleUrl, background, linkedinUrl } =
+    await req.json();
 
   if (!topic) {
     return new Response(JSON.stringify({ error: "Topic is required" }), {
@@ -172,7 +195,15 @@ export async function POST(req: NextRequest) {
     cta,
     styleUrl,
     background,
+    linkedinUrl,
   });
+
+  if (linkedinUrl) {
+    console.log("LinkedIn URL provided:", linkedinUrl);
+  }
+  if (!linkedinUrl) {
+    console.log("No LinkedIn URL provided, using topic for scraping:", topic);
+  }
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -216,7 +247,18 @@ export async function POST(req: NextRequest) {
         sendStreamedData(controller, {
           thought: "3. Brainstorming Angles...\n",
         });
-        const plannerPrompt = `
+
+        const data = linkedinUrl
+          ? await scrapeProfilePosts({ linkedinUrl })
+          : await scrapePost({ topic });
+
+        if (data.length === 0) {
+          console.log("No relevant posts found for inspiration.");
+        }
+
+        console.log(`Scraped ${data.length} relevant posts for inspiration.`);
+
+        let plannerPrompt = `
   As a world-class content strategist, your task is to analyze the topic "${topic}" for a target audience of ${audience} and your background/department/role is ${background}.
   Your goal is to brainstorm and then finalize 2 unique, compelling angles for LinkedIn posts.
   Think step-by-step through the process:
@@ -225,8 +267,15 @@ export async function POST(req: NextRequest) {
   3. Brainstorm a list of potential angles (e.g., a contrarian take, a case study, a future prediction, a practical guide).
   4. Select the top 2 angles that are most likely to generate engagement.
   5. Do not use any styling or formatting symbols like *, _, or markdown.
-  After your thought process, provide ONLY the final 2 angles as a clean JSON array of strings: ["Angle 1", "Angle 2"].
+  6. There are examples of posts from the user's LinkedIn profile for style reference, incorporate elements, writing style of that into the angles.
   `;
+
+        data.forEach((item: any, index: number) => {
+          console.log(`Post ${index + 1} to prompt: ${item.text} \n`);
+          plannerPrompt += `Post ${index + 1}: ${item.text} \n`;
+        });
+
+        plannerPrompt += `After your thought process, provide ONLY the final 2 angles as a clean JSON array of strings: ["Angle 1", "Angle 2"].`;
         // Prompt Generation
         const plannerResult = await callGeminiWithRetry({
           contents: [{ role: "user", parts: [{ text: plannerPrompt }] }],
@@ -248,14 +297,6 @@ export async function POST(req: NextRequest) {
         });
         const generatedPosts = [];
 
-        const data = await scrapePost({ topic });
-
-        if (data.length === 0) {
-          console.log("No relevant posts found for inspiration.");
-        }
-
-        console.log(`Scraped ${data.length} relevant posts for inspiration.`);
-
         for (const angle of angles) {
           sendStreamedData(controller, {
             thought: `   - Processing angle: "${angle}"\n`,
@@ -270,7 +311,8 @@ export async function POST(req: NextRequest) {
             styleGuide,
             cta,
             controller,
-            background
+            background,
+            linkedinUrl
           );
           generatedPosts.push(post);
 
@@ -328,19 +370,17 @@ type Post = {
   };
 };
 
-async function processAngle(
+function feedPrompt(
   data: any[],
-  angle: string,
   topic: string,
+  background: string,
+  angle: string,
   audience: string,
   tone: string,
   styleGuide: string,
   cta: string,
-  controller: ReadableStreamDefaultController<Uint8Array>,
-  background: string
-): Promise<Post> {
-  const startTime = Date.now();
-
+  linkedinUrl: string
+) {
   let postDrafterPrompt = `Hey, Act as an expert LinkedIn post writer. Your task is to create the main body of an engaging LinkedIn post, but you must write like a real human being — not like an AI. 
   Here's how you should approach it:
 - Focus on creativity and storytelling.
@@ -356,7 +396,7 @@ async function processAngle(
 - Avoid being overly formal or polished, and since this is a LinkedIn post, keep it plain text only 
 — do not use any styling or formatting symbols like *, _, or markdown.
 - Tailor the post to the target audience and reflect the writer's background and role.
-- if there is style guide provided, incorporate elements of that style into the post.
+- if there is style guide/reference provided, incorporate elements, writing style of that into the post.
 
 Inputs:
 - Original topic: "${topic}"
@@ -366,7 +406,11 @@ Inputs:
 - Desired tone: "${tone}"
 - Writing style guide / constraints: ${styleGuide}
 - Call to action: "${cta}"  (If empty, include a relevant CTA as described.)
-- Examples of similar high-engagement posts:
+- ${
+    linkedinUrl
+      ? "Examples of posts from the user's LinkedIn profile for style reference:"
+      : "Examples of similar high-engagement posts:"
+  }
 `;
 
   data.forEach((item: any, index: number) => {
@@ -382,11 +426,45 @@ Inputs:
 
   Now, write the LinkedIn post. It should feel like it was typed out by a human who is passionate about what they’re saying, with imperfections and all.  `;
 
+  return postDrafterPrompt;
+}
+
+async function processAngle(
+  data: any[],
+  angle: string,
+  topic: string,
+  audience: string,
+  tone: string,
+  styleGuide: string,
+  cta: string,
+  controller: ReadableStreamDefaultController<Uint8Array>,
+  background: string,
+  linkedinUrl: string
+): Promise<Post> {
+  const startTime = Date.now();
+
+  const postDrafterPrompt = feedPrompt(
+    data,
+    topic,
+    background,
+    angle,
+    audience,
+    tone,
+    styleGuide,
+    cta,
+    linkedinUrl
+  );
+
   console.log("Post drafter prompt:", postDrafterPrompt);
 
   const drafterResult = await callClaudeWithRetry({
     content: postDrafterPrompt,
   });
+
+  // const drafterResult = await callGeminiWithRetry({
+  //   model: "gemini-2.5-flash",
+  //   contents: [{ role: "user", parts: [{ text: postDrafterPrompt }] }],
+  // });
 
   console.log("Drafter result:", drafterResult);
 
@@ -443,12 +521,11 @@ Post:
 ---
 ${postContent}
 ---
-Examples of similar high-engagement posts hashtags:
----
+
 `;
 
-  if (data.length != 0) {
-    data = data.slice(0, 3);
+  if (!linkedinUrl && data.length != 0) {
+    hashtagPrompt += `Here are some examples of similar high-engagement posts for context:\n`;
     data.forEach((item: any, index: number) => {
       hashtagPrompt += `Post ${index + 1} : ${item.hashtags} \n`;
     });
