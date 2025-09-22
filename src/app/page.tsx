@@ -38,7 +38,7 @@ export default function Page() {
       }
     }
     checkHealth()
-  }, [])
+  }, )
 
   async function handleSubmit(formData: FormData) {
     if (isLoading) return

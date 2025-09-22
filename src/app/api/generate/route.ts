@@ -165,7 +165,14 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  console.log("Received request:", { topic, tone, audience, cta, styleUrl });
+  console.log("Received request:", {
+    topic,
+    tone,
+    audience,
+    cta,
+    styleUrl,
+    background,
+  });
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -359,11 +366,7 @@ Inputs:
 - Desired tone: "${tone}"
 - Writing style guide / constraints: ${styleGuide}
 - Call to action: "${cta}"  (If empty, include a relevant CTA as described.)
-
-Message Formate:
-- **  IMPORTANT NOTE ** Length of the post MUSTNOT EXCEED more then 120 words.
-- Produce a single LinkedIn post (only the post body). Plain text only.
-- Do not output any meta commentary, headings, tags, or formatting—only the post text.
+- Examples of similar high-engagement posts:
 `;
 
   data.forEach((item: any, index: number) => {
@@ -372,6 +375,11 @@ Message Formate:
   });
 
   postDrafterPrompt += `
+  Message Formate:
+- **  IMPORTANT NOTE ** Length of the post MUSTNOT EXCEED more then 120 words.
+- Produce a single LinkedIn post (only the post body). Plain text only.
+- Do not output any meta commentary, headings, tags, or formatting—only the post text.
+
   Now, write the LinkedIn post. It should feel like it was typed out by a human who is passionate about what they’re saying, with imperfections and all.  `;
 
   console.log("Post drafter prompt:", postDrafterPrompt);
