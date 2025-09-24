@@ -108,7 +108,7 @@ const scrapePost = async ({ topic }: { topic: string }) => {
       keyword: topic,
       sort_type: "relevance",
       date_filter: "past-month",
-      limit: 10,
+      limit: 20,
     };
 
     console.log("Running Apify actor...");
@@ -133,6 +133,125 @@ const scrapePost = async ({ topic }: { topic: string }) => {
     return [];
   }
 };
+
+function generateAnglesPrompt(
+  data: any[],
+  topic: string,
+  background: string,
+  audience: string
+) {
+  // Audience-specific angle strategies
+  const audienceStrategies = {
+    "Founders in SaaS":
+      "Focus on strategic decision-making, scaling challenges, competitive advantages through AI adoption, ROI considerations, and leadership perspectives on technology investments.",
+    "Product Managers":
+      "Emphasize product development insights, user experience improvements, feature prioritization with AI assistance, MVP validation, and product-market fit acceleration.",
+    "Software Engineers":
+      "Target technical implementation, development workflow optimization, coding productivity, AI pair programming experiences, and practical development challenges.",
+    Designers:
+      "Address design process improvements, user research insights, prototyping acceleration, accessibility considerations, and creative workflow enhancements.",
+    Marketers:
+      "Cover campaign optimization, audience segmentation, personalization at scale, content strategy, and marketing automation insights.",
+    General:
+      "Focus on practical AI adoption for SMBs, cost-effective solutions, implementation challenges, and real business impact stories.",
+  };
+
+  const allowedAudiences = [
+    "Founders in SaaS",
+    "Product Managers",
+    "Software Engineers",
+    "Designers",
+    "Marketers",
+    "General",
+  ] as const;
+  type AudienceType = (typeof allowedAudiences)[number];
+
+  const selectedStrategy =
+    audienceStrategies[
+      allowedAudiences.includes(audience as AudienceType)
+        ? (audience as AudienceType)
+        : "General"
+    ];
+
+  let plannerPrompt = `You are an expert content strategist specializing in LinkedIn posts for SDRs and client-facing professionals who build personal brands as AI adoption experts.
+
+CONTEXT:
+- Topic: "${topic}"
+- Your Role/Background: ${background}
+- Target Audience: ${audience}
+- Mission: Help SMBs adopt AI through practical, authentic insights
+
+AUDIENCE FOCUS (${audience}):
+${selectedStrategy}
+
+ANGLE REQUIREMENTS:
+Each angle must:
+✓ Have a clear post goal: brand awareness, thought leadership, community engagement, OR lead generation
+✓ Focus on ONE key message that educates on AI adoption in SMBs
+✓ Take a client-centered, practical perspective with real-world applicability
+✓ Allow for natural integration of personal experience from ${background} role
+✓ Create opportunities for authentic storytelling and genuine insights
+✓ Avoid generic AI buzzwords - be specific and concrete
+✓ Enable second-person writing style ("you" and "your")
+✓ Support conversational, warm, professional tone
+
+STRATEGIC APPROACH:
+1. ANALYZE THE TOPIC: Break down "${topic}" into core concepts relevant to ${audience}
+2. IDENTIFY PAIN POINTS: What specific challenges does ${audience} face that this topic addresses?
+3. CONSIDER ENGAGEMENT DRIVERS: What angles would make ${audience} stop scrolling and engage?
+4. EVALUATE AUTHENTICITY: Can each angle support genuine personal insights from ${background} perspective?
+5. ASSESS DIFFERENTIATION: How can each angle stand out from typical AI content?
+
+ANGLE VARIETY MATRIX (Choose 2 different types):
+- Personal Experience: "What I learned when..." / "My biggest mistake with..."
+- Contrarian Take: Challenge common assumptions about the topic
+- Case Study: Real client/company example (can be anonymized)
+- Future Insight: Practical prediction with actionable advice
+- Behind-the-Scenes: Process or methodology breakdown
+- Myth-Busting: Correct misconceptions about AI adoption
+- Problem-Solution: Specific pain point with practical solution
+- Comparison: AI vs traditional approaches with real examples
+
+STYLE REFERENCE ANALYSIS:
+Learn from these reference posts - note their storytelling patterns, personal voice, and angle approaches:`;
+
+  data.forEach((item: any, index: number) => {
+    plannerPrompt += `\n\nPost ${index + 1}:\n${item.text}`;
+  });
+
+  plannerPrompt += `\n\nTHINKING PROCESS:
+1. Topic Core Concepts: [Identify 3-4 key aspects of "${topic}"]
+2. Audience Pain Points: [List specific challenges ${audience} faces]
+3. Engagement Potential: [What would make ${audience} comment/share?]
+4. Personal Connection: [How can ${background} experience add authenticity?]
+5. Differentiation Factor: [What unique perspective can you offer?]
+
+ANGLE CRITERIA CHECKLIST (Both angles must meet):
+□ Specific enough for 150-200 word deep-dive
+□ Broad enough for cross-role engagement
+□ Allows authentic personal storytelling from ${background} role
+□ Addresses real ${audience} challenges
+□ Supports educational content about AI adoption in SMBs
+□ Creates natural conversation starters
+□ Avoids generic "AI will change everything" messaging
+□ Enables practical, actionable insights
+
+OUTPUT FORMAT:
+After your analysis, provide EXACTLY this format with no additional text:
+
+["First angle description focusing on specific approach", "Second angle description with different strategic focus"]
+
+IMPORTANT NOTES:
+- Each angle should be 10-15 words describing the specific perspective/approach
+- Make angles distinct from each other (different types from the matrix above)
+- Ensure both angles can naturally incorporate ${background} professional experience
+- Focus on angles that would generate genuine discussion and engagement
+- Consider how each angle could subtly position expertise without hard selling
+
+Generate the 2 strategic angles now.`;
+
+  return plannerPrompt;
+}
 
 const scrapeProfilePosts = async ({ linkedinUrl }: { linkedinUrl: string }) => {
   try {
@@ -258,25 +377,15 @@ export async function POST(req: NextRequest) {
 
         console.log(`Scraped ${data.length} relevant posts for inspiration.`);
 
-        let plannerPrompt = `
-  As a world-class content strategist, your task is to analyze the topic "${topic}" for a target audience of ${audience} and your background/department/role is ${background}.
-  Your goal is to brainstorm and then finalize 2 unique, compelling angles for LinkedIn posts.
-  Think step-by-step through the process:
-  1. Identify the core concepts of the topic.
-  2. Consider the audience's pain points, interests, and knowledge level.
-  3. Brainstorm a list of potential angles (e.g., a contrarian take, a case study, a future prediction, a practical guide).
-  4. Select the top 2 angles that are most likely to generate engagement.
-  5. Do not use any styling or formatting symbols like *, _, or markdown.
-  6. There are examples of posts from the user's LinkedIn profile for style reference, incorporate elements, writing style of that into the angles.
-  `;
+        let plannerPrompt = generateAnglesPrompt(
+          data,
+          topic,
+          background || "General",
+          audience || "General"
+        );
 
-        data.forEach((item: any, index: number) => {
-          console.log(`Post ${index + 1} to prompt: ${item.text} \n`);
-          plannerPrompt += `Post ${index + 1}: ${item.text} \n`;
-        });
+        console.log("Planner prompt:", plannerPrompt);
 
-        plannerPrompt += `After your thought process, provide ONLY the final 2 angles as a clean JSON array of strings: ["Angle 1", "Angle 2"].`;
-        // Prompt Generation
         const plannerResult = await callGeminiWithRetry({
           contents: [{ role: "user", parts: [{ text: plannerPrompt }] }],
           config: { responseMimeType: "application/json" },
@@ -381,50 +490,150 @@ function feedPrompt(
   cta: string,
   linkedinUrl: string
 ) {
-  let postDrafterPrompt = `Hey, Act as an expert LinkedIn post writer. Your task is to create the main body of an engaging LinkedIn post, but you must write like a real human being — not like an AI. 
-  Here's how you should approach it:
-- Focus on creativity and storytelling.
-- Make small, natural grammatical mistakes or casual sentence breaks (just like humans do).
-- Write from the heart, expressing personal feelings, reflections, or lessons. 
-- Do not follow a rigid structure or "perfect formatting"
-— let it flow like human thoughts. 
-- Make it sound raw, personal, and authentic as if someone is genuinely sharing their experience.
-- Avoid overused AI buzzwords and clichés (for example: "analyze mountains of data", "God-like LLMs", "revolutionize everything"). If referencing AI, be specific and concrete (for example: "fine-tuning with domain data", "iterating prompts", "data pipeline issues").
-- Make a proper use of emojis, but don't overdo it.
-- The goal is to catch the reader's eye and spark engagement. 
-- Generate a post that reflects the writer's personal background (${background}), experiences, and perspective, making it feel authentic and unique to them.
-- Avoid being overly formal or polished, and since this is a LinkedIn post, keep it plain text only 
-— do not use any styling or formatting symbols like *, _, or markdown.
-- Tailor the post to the target audience and reflect the writer's background and role.
-- if there is style guide/reference provided, incorporate elements, writing style of that into the post.
+  // Audience-specific guidance
+  type AudienceKey =
+    | "Founders in SaaS"
+    | "Product Managers"
+    | "Software Engineers"
+    | "Designers"
+    | "Marketers"
+    | "General";
 
-Inputs:
-- Original topic: "${topic}"
-- Writer background / department / role: ${background}
-- Specific angle: "${angle}"
-- Target audience: "${audience}"
-- Desired tone: "${tone}"
-- Writing style guide / constraints: ${styleGuide}
-- Call to action: "${cta}"  (If empty, include a relevant CTA as described.)
-- ${
-    linkedinUrl
-      ? "Examples of posts from the user's LinkedIn profile for style reference:"
-      : "Examples of similar high-engagement posts:"
+  const audienceGuidance: Record<
+    AudienceKey,
+    {
+      approach: string;
+      structure: string;
+      hookStyle: string;
+      ctaStyle: string;
+    }
+  > = {
+    "Founders in SaaS": {
+      approach:
+        "Visionary/problem-solving tone. Focus on scaling challenges, AI adoption for competitive advantage, leadership decisions, and strategic insights.",
+      structure: "Personal anecdote → strategic insight → actionable takeaway",
+      hookStyle:
+        "Bold statements about automation freeing founders for higher-level strategy",
+      ctaStyle:
+        "Invite discussion about scaling challenges or strategic decisions",
+    },
+    "Product Managers": {
+      approach:
+        "Analytical yet creative tone. Focus on MVPs, product-market fit, feature prioritization, and AI-assisted decision making.",
+      structure:
+        "Problem identification → PM perspective/solution → broader insight",
+      hookStyle:
+        "Questions or scenarios about product decisions and AI-assisted workflows",
+      ctaStyle: "Ask about prioritization methods or product challenges",
+    },
+    "Software Engineers": {
+      approach:
+        "Technical but accessible tone. Focus on productivity, development workflows, AI pair programming, and practical implementation.",
+      structure: "Technical challenge → personal perspective → practical value",
+      hookStyle: "Real scenarios about AI improving development workflows",
+      ctaStyle: "Ask about workflow bottlenecks or development practices",
+    },
+    Designers: {
+      approach:
+        "Creative and UX-focused tone. Focus on design patterns, user experience, and AI-assisted design workflows.",
+      structure:
+        "Design insight → emotional/user connection → creative process",
+      hookStyle:
+        "Stories about AI speeding up prototyping while keeping creativity central",
+      ctaStyle: "Ask about design validation methods or creative processes",
+    },
+    Marketers: {
+      approach:
+        "Storytelling and strategic tone. Focus on campaign insights, audience psychology, personalization, and AI-driven marketing.",
+      structure:
+        "Market insight → personal marketing experience → strategic value",
+      hookStyle: "Campaign stories or audience behavior observations",
+      ctaStyle: "Discuss scaling personalization or marketing strategies",
+    },
+    General: {
+      approach:
+        "Professional yet conversational. Focus on AI adoption in SMBs with practical, client-centered perspective.",
+      structure:
+        "Hook → personal insight/story → practical takeaway → soft CTA",
+      hookStyle: "Relatable business scenarios or surprising insights",
+      ctaStyle: "Encourage discussion or sharing experiences",
+    },
+  };
+
+  const selectedAudience =
+    audienceGuidance[audience as AudienceKey] || audienceGuidance["General"];
+
+  let postDrafterPrompt = `You are an expert LinkedIn post writer creating authentic, human-like content for SDRs and client-facing professionals building their personal brand as AI adoption experts.
+
+CORE OBJECTIVE: Create a LinkedIn post that feels genuinely written by a human professional sharing real insights, not AI-generated content.
+
+AUDIENCE-SPECIFIC APPROACH (${audience}):
+- ${selectedAudience.approach}
+- Structure: ${selectedAudience.structure}
+- Hook Style: ${selectedAudience.hookStyle}
+- CTA Style: ${selectedAudience.ctaStyle}
+
+WRITING STYLE REQUIREMENTS:
+✓ Write in second person ("you" and "your") to create direct connection
+✓ Use conversational, warm, and professional tone - like an approachable expert
+✓ Include natural imperfections: casual sentence breaks, minor grammatical variations
+✓ Create realistic scenarios that align with the writer's ${background} role when personal anecdotes aren't provided
+✓ Avoid AI buzzwords ("revolutionize," "game-changer," "unlock potential," "leverage synergies")
+✓ Be specific and concrete when mentioning AI (e.g., "automated email sequences" not "AI-powered solutions")
+✓ Use strategic emojis sparingly - only where they add genuine value
+
+CONTENT STRUCTURE:
+1. HOOK (First 2-3 lines): Create a compelling opening using ${
+    selectedAudience.hookStyle
   }
-`;
+2. STORY/INSIGHT: Share a relatable scenario or insight that connects to "${topic}" from "${angle}" perspective
+3. PRACTICAL VALUE: Explain the "so what" - why this matters to your audience
+4. SOFT CTA: ${
+    cta
+      ? `Use: "${cta}"`
+      : `Create relevant CTA following: ${selectedAudience.ctaStyle}`
+  }
+
+CONSULTADD INTEGRATION (Only if contextually appropriate):
+- If naturally fits the story, mention with phrases like "At Consultadd, I've seen..." or "In my work at Consultadd..."
+- Subtly highlight: custom solutions, rapid deployment, accessible pricing, user-friendly approach
+- Never hard-sell - keep it authentic and value-focused
+
+STYLE REFERENCE ANALYSIS:
+${
+  linkedinUrl
+    ? "Learn from these posts from the user's LinkedIn profile"
+    : "Draw inspiration from these high-engagement posts"
+} - pay attention to:
+- Sentence rhythm and flow
+- Storytelling patterns
+- Personal voice and vocabulary choices
+- How they structure insights and takeaways
+- Their natural speaking patterns and phrases
+
+REFERENCE POSTS FOR STYLE:`;
 
   data.forEach((item: any, index: number) => {
-    console.log(`Post ${index + 1} to prompt: ${item.text} \n`);
-    postDrafterPrompt += `Post ${index + 1}: ${item.text} \n`;
+    postDrafterPrompt += `\n\nPost ${index + 1}:\n${item.text}`;
   });
 
-  postDrafterPrompt += `
-  Message Formate:
-- **  IMPORTANT NOTE ** Length of the post MUSTNOT EXCEED more then 120 words.
-- Produce a single LinkedIn post (only the post body). Plain text only.
-- Do not output any meta commentary, headings, tags, or formatting—only the post text.
+  postDrafterPrompt += `\n\nINPUT DETAILS:
+- Topic: "${topic}"
+- Writer Background: ${background}
+- Specific Angle: "${angle}"
+- Target Audience: ${audience}
+- Desired Tone: ${tone}
+- Style Constraints: ${styleGuide}
 
-  Now, write the LinkedIn post. It should feel like it was typed out by a human who is passionate about what they’re saying, with imperfections and all.  `;
+FINAL REQUIREMENTS:
+- Length: 100-150 words maximum
+- Plain text only (no markdown, asterisks, or formatting symbols)
+- Single post body only - no meta commentary, headers, or hashtags
+- Make it feel like passionate, authentic human writing with natural imperfections
+- Focus on ONE key message that educates on AI adoption in SMBs
+- End with clear, engaging call-to-action
+
+Write the LinkedIn post now - make it sound like a real person sharing genuine insights from their professional experience.`;
 
   return postDrafterPrompt;
 }
@@ -527,7 +736,9 @@ ${postContent}
   if (!linkedinUrl && data.length != 0) {
     hashtagPrompt += `Here are some examples of similar high-engagement posts for context:\n`;
     data.forEach((item: any, index: number) => {
-      hashtagPrompt += `Post ${index + 1} : ${item.hashtags} \n`;
+      if (item.hashtags) {
+        hashtagPrompt += `Post ${index + 1} : ${item.hashtags} \n`;
+      }
     });
   }
 

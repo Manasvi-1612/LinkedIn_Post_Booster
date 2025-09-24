@@ -58,7 +58,7 @@ function sanitizeHashtag(tag: string) {
 export function PostCard({ post, index }: { post: Post; index: number }) {
   const [copiedBody, setCopiedBody] = useState(false)
   const [copiedAll, setCopiedAll] = useState(false)
-  
+
   const [selectedHook, setSelectedHook] = useState<"question" | "statement">(
     post.hooks?.questionHook ? "question" : "statement"
   )
@@ -110,7 +110,7 @@ export function PostCard({ post, index }: { post: Post; index: number }) {
       const content = sections[i + 1] || ""
       const options =
         content.match(/\d+\.\s*".*?"/g)?.map(o => o.replace(/^\d+\.\s*/, "").replace(/"/g, "")) || []
-      
+
       if (title && options.length > 0) {
         groups.push({ title, options })
       }
@@ -138,7 +138,7 @@ export function PostCard({ post, index }: { post: Post; index: number }) {
     if (body) parts.push("", body)
     if (cta) parts.push("", cta)
     if (cleanedTags) parts.push("", cleanedTags)
-    
+
     return parts.join("\n")
   }
 
@@ -215,13 +215,13 @@ export function PostCard({ post, index }: { post: Post; index: number }) {
                       >
                         {group.options.map((option, i) => (
                           <div key={i} className="flex items-start gap-3 p-2 rounded-md hover:bg-accent/50">
-                            <RadioGroupItem 
-                              id={`${selectedHook}-${index}-${groupIndex}-${i}`} 
-                              value={option} 
+                            <RadioGroupItem
+                              id={`${selectedHook}-${index}-${groupIndex}-${i}`}
+                              value={option}
                               className="mt-1.5"
                             />
-                            <label 
-                              htmlFor={`${selectedHook}-${index}-${groupIndex}-${i}`} 
+                            <label
+                              htmlFor={`${selectedHook}-${index}-${groupIndex}-${i}`}
                               className="text-sm leading-relaxed cursor-pointer"
                             >
                               {option}

@@ -130,7 +130,7 @@ export default function Page() {
           </CardContent>
         </Card>
 
-        {thoughts && (
+        {/* {thoughts && (
           <Accordion type="single" collapsible className="w-full">
             <AccordionItem value="plan" className="border-border">
               <AccordionTrigger>
@@ -144,7 +144,7 @@ export default function Page() {
               </AccordionContent>
             </AccordionItem>
           </Accordion>
-        )}
+        )} */}
 
         {isLoading && posts.length === 0 && (
           <div className="space-y-4">
