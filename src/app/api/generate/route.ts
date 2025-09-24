@@ -377,7 +377,7 @@ export async function POST(req: NextRequest) {
 
         console.log(`Scraped ${data.length} relevant posts for inspiration.`);
 
-        let plannerPrompt = generateAnglesPrompt(
+        const plannerPrompt = generateAnglesPrompt(
           data,
           topic,
           background || "General",
