@@ -602,7 +602,7 @@ CONSULTADD INTEGRATION (Only if contextually appropriate):
 STYLE REFERENCE ANALYSIS:
 ${
   linkedinUrl
-    ? "Learn from these posts from the user's LinkedIn profile"
+    ? "Learn from these posts from the user's LinkedIn profile - pay attention to: sentence rhythm and flow, storytelling patterns, personal voice and vocabulary choices, how they structure insights and takeaways, their natural speaking patterns and phrases."
     : "Draw inspiration from these high-engagement posts"
 } - pay attention to:
 - Sentence rhythm and flow
