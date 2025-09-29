@@ -626,7 +626,7 @@ REFERENCE POSTS FOR STYLE:`;
 - Style Constraints: ${styleGuide}
 
 FINAL REQUIREMENTS:
-- Length: 100-150 words maximum
+- Length: 75-100 words maximum
 - Plain text only (no markdown, asterisks, or formatting symbols)
 - Single post body only - no meta commentary, headers, or hashtags
 - Make it feel like passionate, authentic human writing with natural imperfections

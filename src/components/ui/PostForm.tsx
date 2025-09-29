@@ -19,6 +19,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@/components/ui/radio-group"
+
 
 
 type SelectWithCustomProps = {
@@ -128,7 +133,18 @@ export function PostForm({
       }}
       className="grid gap-4"
     >
-      <div className="flex items-center justify-end">
+      <div className="flex items-center justify-between">
+        <RadioGroup defaultValue="individual" className="flex gap-4">
+          <div className="flex items-center space-x-2">
+            <RadioGroupItem value="individual" id="individual" className="cursor-pointer" />
+            <Label htmlFor="individual" className="cursor-pointer" >Individual</Label>
+          </div>
+          <div className="flex items-center space-x-2">
+            <RadioGroupItem value="company" id="company" className="cursor-pointer" />
+            <Label htmlFor="company" className="cursor-pointer" >Company Specific</Label>
+          </div>
+        </RadioGroup>
+
         <Dialog>
           <DialogTrigger className="p-3 rounded-full bg-accent/90 transition-colors">
             <Plus className="size-4" />
