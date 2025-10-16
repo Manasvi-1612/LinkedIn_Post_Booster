@@ -25,7 +25,6 @@ import {
 } from "@/components/ui/radio-group"
 
 
-
 type SelectWithCustomProps = {
   name: string
   label: string
@@ -117,24 +116,29 @@ export function PostForm({
 }) {
   const formRef = useRef<HTMLFormElement>(null)
 
-  const [linkedinUrl, setLinkedinUrl] = useState("");
+
+  const [mode, setMode] = useState<"individual" | "company">("individual");
 
   return (
     <form
       ref={formRef}
       onChange={() => {
-        console.log(formRef.current?.elements);
+        console.log(formRef.current?.elements.namedItem("mode"));
       }}
       onSubmit={(e) => {
         e.preventDefault()
         const fd = new FormData(e.currentTarget)
-        fd.set("linkedinUrl", linkedinUrl);
         onSubmit(fd)
       }}
       className="grid gap-4"
     >
       <div className="flex items-center justify-between">
-        <RadioGroup defaultValue="individual" className="flex gap-4">
+        <RadioGroup
+          name="mode"
+          onValueChange={(value) => setMode(value as "individual" | "company")}
+          defaultValue="individual"
+          className="flex gap-4"
+        >
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="individual" id="individual" className="cursor-pointer" />
             <Label htmlFor="individual" className="cursor-pointer" >Individual</Label>
@@ -144,90 +148,116 @@ export function PostForm({
             <Label htmlFor="company" className="cursor-pointer" >Company Specific</Label>
           </div>
         </RadioGroup>
-
-        <Dialog>
-          <DialogTrigger className="p-3 rounded-full bg-accent/90 transition-colors">
-            <Plus className="size-4" />
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Customize AI</DialogTitle>
-              <DialogDescription>
-                You can now import your style or that of your preferred creator by providing the LinkedIn profile URL 👇
-                <br />
-                Your URL should look like this ⤵
-              </DialogDescription>
-              <Input
-                id="linkedinUrl"
-                name="linkedinUrl"
-                value={linkedinUrl}
-                onChange={(e) => {
-                  setLinkedinUrl(e.target.value);
-                  console.log(e.target.value);
-                }}
-                placeholder="e.g. https://www.linkedin.com/in/johndoe/"
-                type="url"
-                disabled={isLoading}
-                className="mt-2 cursor-pointer"
-              />
-            </DialogHeader>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button type="button" variant="secondary">
-                  Apply
-                </Button>
-              </DialogClose>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="topic">What do you want to post</Label>
-        <Input
+        <Label htmlFor="topic">Tell me about your post</Label>
+        <Textarea
           id="topic"
           name="topic"
-          placeholder="e.g. Myths while hiring a Sales Professional"
+          placeholder="e.g. Networking strategies for remote teams"
+          rows={1}
           required
           disabled={isLoading}
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <SelectWithCustom
-          name="audience"
-          label="Target Audience"
-          placeholder="Select or add custom"
-          options={["Founders in SaaS", "Product managers", "Software engineers", "Designers", "Marketers"]}
-          disabled={isLoading}
-        />
-        <SelectWithCustom
-          name="tone"
-          label="Post Type"
-          placeholder="Select or add custom"
-          options={["Practical, concise", "Conversational", "Contrarian", "Inspirational", "Data-driven"]}
-          disabled={isLoading}
-        />
-      </div>
+      {mode === "company" ?
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <SelectWithCustom
+            name="audience"
+            label="Target Audience"
+            placeholder="Select or add custom"
+            options={[
+              "Business Owners & Founders",
+              "C-Level Executives (CEO, CTO, COO, CMO)",
+              "Operations Managers & Directors",
+              "Marketing & Sales Leaders",
+              "Customer Service Heads",
+              "Finance & Accounting Managers",
+              "IT Managers & Technology Leads",
+              "HR Managers",
+            ]}
+            disabled={isLoading}
+          />
+          <SelectWithCustom
+            name="tone"
+            label="Post Type"
+            placeholder="Select or add custom"
+            options={[
+              "Healthcare Providers & Clinics",
+              "Retail & E-commerce Businesses",
+              "Manufacturing & Supply Chain",
+              "Professional Services (Legal, Consulting, HR)",
+              "Small and Medium-Sized Enterprises",
+              "Regional Small Business Leaders",
+            ]}
+            disabled={isLoading}
+          />
+        </div>
+        :
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <SelectWithCustom
+            name="audience"
+            label="Target Audience"
+            placeholder="Select or add custom"
+            options={["Founders in SaaS", "Product managers", "Software engineers", "Designers", "Marketers"]}
+            disabled={isLoading}
+          />
+          <SelectWithCustom
+            name="tone"
+            label="Post Type"
+            placeholder="Select or add custom"
+            options={["Practical, concise", "Conversational", "Contrarian", "Inspirational", "Data-driven"]}
+            disabled={isLoading}
+          />
+        </div>}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="styleUrl">LinkedIn Post Style Url(Optional)</Label>
+          <Label htmlFor="linkedinUrl">LinkedIn Profile Url(Optional)</Label>
           <Input
-            id="styleUrl"
-            name="styleUrl"
+            id="linkedinUrl"
+            name="linkedinUrl"
             placeholder="Import your style of your preferred creator by providing URL"
             disabled={isLoading}
             type="url"
           />
         </div>
-        <SelectWithCustom
-          name="background"
-          label="What defines you the best"
-          placeholder="Select or add custom"
-          options={["Developer", "Marketer", "Recruiter", "Product Manager", "Content Creator"]}
+        {mode === "company" ?
+          <SelectWithCustom
+            name="industry"
+            label="Industry Focus"
+            placeholder="Select or add custom"
+            options={[
+              "Healthcare Providers & Clinics",
+              "Retail & E-commerce Businesses",
+              "Manufacturing & Supply Chain",
+              "Professional Services (Legal, Consulting, HR)",
+              "Small and Medium-Sized Enterprises",
+              "Regional Small Business Leaders",
+            ]}
+            disabled={isLoading}
+          />
+          :
+          <SelectWithCustom
+            name="background"
+            label="What defines you the best"
+            placeholder="Select or add custom"
+            options={["Developer", "Marketer", "Recruiter", "Product Manager", "Content Creator"]}
+            disabled={isLoading}
+          />}
+      </div>
+
+      {mode === "company" && <div className="grid gap-2">
+        <Label htmlFor="usp">Which USP of Consultadd do you want to highlight? (Optional)</Label>
+        <Input
+          id="usp"
+          name="usp"
+          placeholder="e.g. Rapid deployment, tailored solutions, user-friendly design, accessible pricing"
           disabled={isLoading}
         />
-      </div>
+      </div>}
 
       <div className="grid gap-2">
         <Label htmlFor="cta">Call to action</Label>

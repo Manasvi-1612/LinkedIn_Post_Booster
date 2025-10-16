@@ -6,7 +6,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Loader2, Sparkles, CheckCircle, XCircle } from "lucide-react"
-import { ThinkingDisplay } from "@/components/ui/ThinkingDisplay"
 import { PostCard, type Post } from "@/components/ui/PostCard"
 import { PostForm } from "@/components/ui/PostForm"
 
@@ -53,9 +52,23 @@ export default function Page() {
         body: JSON.stringify(Object.fromEntries(formData.entries())),
       })
 
+      console.log("API response received:", res)
+
+      const contentType = res.headers.get("content-type")
+      if (contentType?.includes("application/json")) {
+        const errorData = await res.json()
+        throw new Error(errorData.error || "Unknown error occurred")
+      }
+
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`)
+      }
+
+
       if (!res.body) throw new Error("The response body is empty.")
 
       const reader = res.body.getReader()
+
       const decoder = new TextDecoder()
 
       while (true) {
@@ -72,6 +85,7 @@ export default function Page() {
             if (json.error) throw new Error(json.error)
           } catch {
             // swallow parse errors for partial frames
+            console.warn("Failed to parse line:", line)
           }
         }
       }
@@ -130,22 +144,6 @@ export default function Page() {
           </CardContent>
         </Card>
 
-        {/* {thoughts && (
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="plan" className="border-border">
-              <AccordionTrigger>
-                <span className="flex items-center text-muted-foreground hover:text-foreground transition-colors">
-                  <Sparkles className="h-4 w-4 mr-2 text-muted-foreground" />
-                  Show thinking
-                </span>
-              </AccordionTrigger>
-              <AccordionContent>
-                <ThinkingDisplay thoughts={thoughts} />
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        )} */}
-
         {isLoading && posts.length === 0 && (
           <div className="space-y-4">
             <SkeletonLine />
@@ -174,7 +172,7 @@ export default function Page() {
         <section
           aria-label="Generated posts"
           className={`w-full ${posts.length === 2
-            ? "max-w-7xl grid grid-cols-1 md:grid-cols-2 md:gap-10 gap-8"
+            ? "max-w-7xl grid grid-coxls-1 md:grid-cols-2 md:gap-10 gap-8"
             : "max-w-2xl space-y-6"
             }`}
         >

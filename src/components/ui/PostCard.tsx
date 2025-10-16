@@ -6,18 +6,10 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Check, Copy, Download, Timer, ToyBrick } from "lucide-react"
 import { useState, useEffect } from "react"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 export type Post = {
-  citations?: string  // Changed from 'any'
   angle?: string
   content: string
-  hooks?: {
-    questionHook?: string
-    statementHook?: string
-  }
-  hashtags?: string[]
   finalCta?: string
   metadata?: {
     generationTime?: number
@@ -59,95 +51,23 @@ export function PostCard({ post, index }: { post: Post; index: number }) {
   const [copiedBody, setCopiedBody] = useState(false)
   const [copiedAll, setCopiedAll] = useState(false)
 
-  const [selectedHook, setSelectedHook] = useState<"question" | "statement">(
-    post.hooks?.questionHook ? "question" : "statement"
-  )
-
-  const tags = (post.hashtags || []).map((t) => t.trim()).filter(Boolean)
-
-  const [selectedQuestionHook, setSelectedQuestionHook] = useState<string>("")
-  const [selectedStatementHook, setSelectedStatementHook] = useState<string>("")
-  const [questionHookGroups, setQuestionHookGroups] = useState<HookGroup[]>([])
-  const [statementHookGroups, setStatementHookGroups] = useState<HookGroup[]>([])
-
-  useEffect(() => {
-    if (post.hooks?.questionHook) {
-      const groups = parseGroupedHookOptions(post.hooks.questionHook)
-      setQuestionHookGroups(groups)
-      if (groups.length > 0 && groups[0].options.length > 0) {
-        setSelectedQuestionHook(groups[0].options[0])
-      }
-    }
-
-    if (post.hooks?.statementHook) {
-      const groups = parseGroupedHookOptions(post.hooks.statementHook)
-      setStatementHookGroups(groups)
-      if (groups.length > 0 && groups[0].options.length > 0) {
-        setSelectedStatementHook(groups[0].options[0])
-      }
-    }
-  }, [post.hooks])
-
-  function parseGroupedHookOptions(text: string): HookGroup[] {
-    if (!text) return []
-
-    const cleanText = text
-      .replace(/^Here are a few options.*?:/i, "")
-      .replace(/Choose the one that best fits.*/i, "")
-      .trim()
-
-    const sections = cleanText.split(/\*\*(.*?)\*\*/g).filter(Boolean)
-    if (sections.length <= 1) {
-      const options =
-        cleanText.match(/\d+\.\s*".*?"/g)?.map(o => o.replace(/^\d+\.\s*/, "").replace(/"/g, "")) ||
-        (cleanText ? [cleanText.trim()] : [])
-      return options.length > 0 ? [{ title: "Suggested Hooks", options }] : []
-    }
-
-    const groups: HookGroup[] = []
-    for (let i = 0; i < sections.length; i += 2) {
-      const title = sections[i].replace(/:/g, "").trim()
-      const content = sections[i + 1] || ""
-      const options =
-        content.match(/\d+\.\s*".*?"/g)?.map(o => o.replace(/^\d+\.\s*/, "").replace(/"/g, "")) || []
-
-      if (title && options.length > 0) {
-        groups.push({ title, options })
-      }
-    }
-    return groups
-  }
-
-  const getCurrentHook = () => {
-    if (selectedHook === "question") {
-      return selectedQuestionHook
-    }
-    return selectedStatementHook
-  }
 
   const buildLinkedInText = () => {
-    const angle = normalizeForLinkedIn(post.angle || "")
-    const hook = normalizeForLinkedIn(getCurrentHook())
     const body = normalizeForLinkedIn(post.content || "")
     const cta = normalizeForLinkedIn(post.finalCta || "")
-    const cleanedTags = tags.map(sanitizeHashtag).filter(Boolean).join(" ")
-
+    
     const parts: string[] = []
-    if (angle) parts.push(angle)
-    if (hook) parts.push("", hook)
     if (body) parts.push("", body)
     if (cta) parts.push("", cta)
-    if (cleanedTags) parts.push("", cleanedTags)
 
     return parts.join("\n")
   }
 
   const buildContentAndTags = () => {
     const body = normalizeForLinkedIn(post.content || "")
-    const cleanedTags = tags.map(sanitizeHashtag).filter(Boolean).join(" ")
     const parts: string[] = []
     if (body) parts.push(body)
-    if (cleanedTags) parts.push("", cleanedTags)
+    // if (cleanedTags) parts.push("", cleanedTags)
     return parts.join("\n")
   }
 
@@ -169,6 +89,8 @@ export function PostCard({ post, index }: { post: Post; index: number }) {
     setTimeout(() => setter(false), 1200)
   }
 
+  console.log("Rendering PostCard with post:", post);
+
   return (
     <Card className="border-border/70 bg-transparent w-full max-w-none flex flex-col">
       <CardHeader className="pb-2">
@@ -177,107 +99,22 @@ export function PostCard({ post, index }: { post: Post; index: number }) {
         </div>
       </CardHeader>
       <CardContent className="pt-0 space-y-4 flex-grow flex flex-col">
-        {/* A/B Test Hooks Selection */}
-        {(questionHookGroups.length > 0 || statementHookGroups.length > 0) && (
-          <div className="w-full">
-            <div className="mb-2 flex items-center">
-              <span className="text-xs uppercase tracking-wide text-muted-foreground mr-2">
-                A/B Test Hooks:
-              </span>
-              <Tabs
-                value={selectedHook}
-                onValueChange={(v) => setSelectedHook(v as "question" | "statement")}
-                className="flex-1"
-              >
-                <TabsList className="grid w-full grid-cols-2 h-8">
-                  <TabsTrigger value="question" className="text-xs">
-                    Question
-                  </TabsTrigger>
-                  <TabsTrigger value="statement" className="text-xs">
-                    Statement
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </div>
 
-            <div className="rounded-md border border-border/60 p-1 bg-transparent">
-              <Accordion type="single" collapsible className="w-full" defaultValue="item-0">
-                {(selectedHook === 'question' ? questionHookGroups : statementHookGroups).map((group, groupIndex) => (
-                  <AccordionItem value={`item-${groupIndex}`} key={groupIndex} className="border-b-0">
-                    <AccordionTrigger className="text-sm font-medium px-3 py-2 hover:no-underline hover:bg-accent/50 rounded-md">
-                      {group.title}
-                    </AccordionTrigger>
-                    <AccordionContent className="pt-2 pb-1">
-                      <RadioGroup
-                        value={selectedHook === 'question' ? selectedQuestionHook : selectedStatementHook}
-                        onValueChange={selectedHook === 'question' ? setSelectedQuestionHook : setSelectedStatementHook}
-                        className="space-y-1 px-3"
-                      >
-                        {group.options.map((option, i) => (
-                          <div key={i} className="flex items-start gap-3 p-2 rounded-md hover:bg-accent/50">
-                            <RadioGroupItem
-                              id={`${selectedHook}-${index}-${groupIndex}-${i}`}
-                              value={option}
-                              className="mt-1.5"
-                            />
-                            <label
-                              htmlFor={`${selectedHook}-${index}-${groupIndex}-${i}`}
-                              className="text-sm leading-relaxed cursor-pointer"
-                            >
-                              {option}
-                            </label>
-                          </div>
-                        ))}
-                      </RadioGroup>
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </div>
-          </div>
-        )}
-
-        {/* Post Preview Card */}
         <div className="flex-grow flex flex-col rounded-md border border-border/60 bg-secondary/30 p-4 space-y-3">
-          {post.angle && (
-            <p className="font-semibold text-foreground text-base leading-snug">{post.angle}</p>
-          )}
-          <p className="text-sm text-muted-foreground leading-relaxed">{getCurrentHook()}</p>
-          {(post.angle || getCurrentHook()) && <div className="w-full border-t border-border/60"></div>}
           <p className="whitespace-pre-wrap text-sm text-muted-foreground flex-grow leading-relaxed">{post.content}</p>
         </div>
 
-        {/* CTA and Hashtags */}
         <div className="space-y-3">
           {post.finalCta && (
             <div className="text-sm italic text-muted-foreground border-l-2 border-primary/30 pl-3 py-1.5">
               {post.finalCta}
             </div>
           )}
-          {tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {tags.map((tag, i) => (
-                <Badge key={i} variant="outline" className="text-xs">
-                  {sanitizeHashtag(tag)}
-                </Badge>
-              ))}
-            </div>
-          )}
+
         </div>
 
-        {/* Citations Section - NEW */}
-        {post.citations && post.citations.trim() && (
-          <div className="space-y-2">
-            <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Sources & Citations
-            </h4>
-            <div className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">
-              {post.citations}
-            </div>
-          </div>
-        )}
 
-        {/* Utilities */}
+
         <div className="flex flex-wrap items-center gap-2 justify-end">
           <Button
             variant="outline"
