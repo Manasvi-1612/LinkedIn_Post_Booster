@@ -1,5 +1,7 @@
-import { NextResponse } from "next/server"
+import { dbConnect } from "@/lib/db";
+import { NextResponse } from "next/server";
 
 export async function GET() {
-  return NextResponse.json({ status: "OK" }, { status: 200 })
+  await dbConnect();
+  return NextResponse.json({ status: "OK" }, { status: 200 });
 }

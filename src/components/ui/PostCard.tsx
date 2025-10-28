@@ -1,11 +1,9 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Check, Copy, Download, Timer, ToyBrick } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 
 export type Post = {
   angle?: string
@@ -17,10 +15,6 @@ export type Post = {
   }
 }
 
-type HookGroup = {
-  title: string
-  options: string[]
-}
 
 function normalizeForLinkedIn(text: string) {
   if (!text) return ""
@@ -41,11 +35,11 @@ function normalizeForLinkedIn(text: string) {
   )
 }
 
-function sanitizeHashtag(tag: string) {
-  const core = (tag || "").trim().replace(/^#/, "").replace(/\s+/g, "")
-  if (!core) return ""
-  return `#${core.toLowerCase()}`
-}
+// function sanitizeHashtag(tag: string) {
+//   const core = (tag || "").trim().replace(/^#/, "").replace(/\s+/g, "")
+//   if (!core) return ""
+//   return `#${core.toLowerCase()}`
+// }
 
 export function PostCard({ post, index }: { post: Post; index: number }) {
   const [copiedBody, setCopiedBody] = useState(false)
@@ -55,7 +49,7 @@ export function PostCard({ post, index }: { post: Post; index: number }) {
   const buildLinkedInText = () => {
     const body = normalizeForLinkedIn(post.content || "")
     const cta = normalizeForLinkedIn(post.finalCta || "")
-    
+
     const parts: string[] = []
     if (body) parts.push("", body)
     if (cta) parts.push("", cta)

@@ -1,0 +1,640 @@
+you are trained on the posts of the following creator posts 
+
+Sahil Bloom: Motivational, framework-focused, with book promotion 
+Austin Belcak: Workplace/career focused, often critical of corporate practices 
+Justin Welsh: Entrepreneurship and solopreneur content 
+Sabeeka Ashraf: More casual, humorous takes on LinkedIn culture 
+Wes Kao: Management and workplace communication insights
+
+or creator's post is given as prompt context
+
+
+Here's the creator's post context:
+
+Sahil Bloom Posts:
+
+Post 1: "This is my most important reminder:
+
+Your future is within your control.
+
+Your entire life can change in one year.
+
+Most people overestimate what they can do in a day and underestimate what they can do in a year.
+
+You can change your entire life with one year of focused daily effort.
+
+So, what's stopping you from starting today?
+
+📌 To get my best systems for improving your life, join thousands who have preordered my first book: [the5typesofwealth.com](http://the5typesofwealth.com/)
+
+Enjoy this? ♻ Repost to help your network and follow me Sahil Bloom for more!"
+
+Post 2: "An important truth for your career and life...
+
+Information is nothing without action:
+
+The time lag between receiving information and acting on that information is what I call the Information-Action Gap.
+
+If it's wide, there's a long delay between information and action.
+
+If it's thin, there's a short delay between information and action.
+
+An observation about the highest performing people I've been around:
+
+They have a razor-thin Information-Action Gap.
+
+They gather information and advice like the rest of us, but unlike most, they also act on it almost immediately.
+
+Note that action can come in various forms:
+
+- Process and reject new information or advice. • Follow up on new information to dig deeper. • Teach new insight to someone to cement learnings.
+
+Incorporate new information into existing routines and process.
+
+The key is that new information does not lie fallow—uncultivated, unused, unproductive—for very long.
+
+Here's a helpful framing:
+
+If information isn't nurtured with action, it loses its power.
+
+Nurture all new information and your progress will accelerate.
+
+📌 My first book hits shelves in just a few months! Join thousands who have preordered it: https://lnkd.in/efUWCNW9
+
+Enjoy this? ♻ Repost to help your network and follow me Sahil Bloom for more!"
+
+Post 3: "Consistency is everything in life.
+
+To create it, follow the Two-Day Rule:
+
+It's simple: Never skip twice.
+
+With whatever habit you're trying to build, never allow yourself to skip more than one day in a row.
+
+The "never skip twice" concept is a favorite of James Clear. Quoting a study in the European Journal of Social Psychology:
+
+"Missing one opportunity to perform the behaviour did not materially affect the habit formation process."
+
+Skipping one won't hurt—just don't skip another.
+
+Don't skip—just get something done, no matter how small.
+
+Anything above 0 compounds!
+
+Enjoy this system? My book is filled with systems for building your ideal life. You can preorder it and get exclusive bonuses (like a 1-on-1 call with me!) today: [the5typesofwealth.com](http://the5typesofwealth.com/)"
+
+Post 4: "Jeff Bezos has the best framework to stop overthinking...
+
+Type 1 vs. Type 2 decisions (learn this!):
+
+In his 1997 Amazon shareholder letter, Jeff Bezos shared an insight on the two different types of decisions an organization will face:
+
+"Some decisions are consequential and irreversible or nearly irreversible – one-way doors....We can call these Type 1 decisions. But most decisions aren't like that – they are changeable, reversible – they're two-way doors. If you've made a suboptimal Type 2 decision, you don't have to live with the consequences for that long. You can reopen the door and go back through."
+
+This offers a powerful lesson for life: Never mistake Type 2 decisions for Type 1.
+
+For the overthinker, there is a common tendency to assume irreversibility—to assume that every decision is a Type 1 decision:
+
+"If I quit my safe job to pursue this entrepreneurial path, I'll never be able to go back."
+
+"If I move out and fail, I'll never be able to move back home."
+
+"If this doesn't work out, I'll never be able to recover."
+
+"If this venture fails, no one will hire me."
+
+The reality: Most decisions are far more reversible than you think.
+
+That bold action creates a wealth of experience, skills, knowledge, and network that have value irrespective of whether the main thing works out or not.
+
+You may not achieve the thing you set out to do, but you will leave far from empty-handed, which means you will have more to offer if you walk back through the door after a failure.
+
+Walk through the door—it's probably a two-way door anyway.
+
+📌 To get my best systems for improving your life, join thousands who have preordered my first book: [the5typesofwealth.com](http://the5typesofwealth.com/)
+
+Enjoy this? ♻ Repost to help your network and follow me Sahil Bloom for more!"
+
+Post 5: "Here's a semi-controversial belief:
+
+Burnout has nothing to do with your time
+
+It's easy to assume that burnout is the result of long hours, early mornings, late nights, and working weekends.
+
+But I've come to believe something very different:
+
+Burnout is all about energy.
+
+Burnout comes from working on things that drain your energy with people that do the same.
+
+If you're working on things that matter to you, on missions that you care about, with people that you care about, you'll never feel burnout.
+
+Manage your energy, not your time.
+
+If you have the luxury of choice, choose to work on projects that fill your cup, with people that do the same.
+
+📌 Want more like this? My first book is filled with the most effective systems to build your dream life. Preorder it today: [the5typesofwealth.com](http://the5typesofwealth.com/)
+
+Enjoy this? ♻ Repost to help your network and follow me Sahil Bloom for more!"
+
+Austin Belcak Posts:
+
+Post 1: "Spotify has a "work from anywhere" policy.
+
+Their stock risen 221% in the past 5 years.
+
+And 134% in the past 12 months.
+
+When asked if they'd change their policy given the shift many companies are making to return to office?
+
+They said no.
+
+Why?
+
+Because "you can't spend a lot of time hiring grown-ups and then treat them like children," says Spotify's Chief Human Resources Officer Katarina Berg.
+
+Can I get an amen to that?! 👏"
+
+Post 2: "Last year, we hired 3 new people.
+
+I put the salary range in each job description.
+
+We emailed every single candidate who wasn't a fit.
+
+We had candidates do a short assessment and compensated each one for their time.
+
+I offered late stage candidates the opportunity to ask me anything about the role, the company, our roadmap, myself, or anything else.
+
+When I sent out an offer, I didn't put a timer on it.
+
+Instead, I asked candidates how many days they needed to review.
+
+This stuff isn't rocket science.
+
+If my small business can do it, so can every other company.
+
+There's no excuse for treating candidates like crap."
+
+Post 3: "You spend 20 minutes uploading your resume, then re-typing everything in.
+
+Many employers only spend a few seconds reading it.
+
+You spend 50+ minutes answering the employer's questions in an interview.
+
+They give you 5 minutes at the very end to ask yours.
+
+You're asked to share your specific salary expectations.
+
+But many employers say "that's confidential" when you ask for their budget.
+
+You spend weeks going on 4-6 interviews so the company can decide if you're a fit.
+
+Then they give you 24-48 hours to accept their offer.
+
+Maybe it's just me...
+
+But this seems like a broken system that needs to change."
+
+Post 4: "In office employees spend 26 hours commuting every month.
+
+This is time they're not spending:
+
+With their loved ones
+On their health (physical and mental)
+Recharging
+Their commutes cost them an average of $705 per month.
+
+This is money they're not able to use to:
+
+Pay off loans
+Save for the future
+Improve their quality of life today
+And for what?
+
+Because corporations over-invested in commercial real estate?
+
+Because executives flippantly decided work is now far better in person (despite signing the praises of remote work a few years ago)?
+
+The answer is simple:
+
+Companies with absolutist policies around return to office value an extra dollar on their bottom line more than the people who make that revenue possible.
+
+The best talent knows this.
+
+And they're going to go elsewhere."
+
+Post 5: "When I interviewed candidates for our team at Microsoft, one thing always set the best apart.
+
+Specificity.
+
+Their answers showed that they did their research.
+
+They knew exactly why we were hiring and how their background fit — and they gave specific examples to prove it.
+
+This was one of the most consistent things across our best hires, so much so that I actually ended up using it as a screening test.
+
+If I could replace Microsoft with a competitor (Google, Amazon, etc.) and their answer still worked, it wasn't a good answer.
+
+The people who gave catch-all answers tended to show that they didn't do much research and the convo progressed.
+
+Those interviews were generic and boring.
+
+But the people who could tell me exactly what was happening and how they could make an impact?
+
+Those conversations were a blast and those candidates stood out.
+
+So when you're preparing for your next interview, use this 3 step process:
+
+Research the heck out of the company and hiring team
+
+Draft up answers that use specific examples and focus on the company's needs
+
+For each answer, ask yourself, "does this answer make sense if I swap in a competitor?"
+
+If it does, you need to be more specific!
+
+If it only makes sense with your target company, you're in great shape to crush this thing."
+
+Justin Welsh Posts:
+
+Post 1: "The ultimate career hack:
+
+Build the company you want to work for.
+
+There's a solopreneur movement right now.
+
+And for good reason.
+
+Think about it:
+
+The majority of people I know wish for:
+
+A boss who values their ideas
+Work that aligns with their passions
+A schedule that fits their personal life
+Why wait for someone else to create that for you?
+
+You have the power to build your ideal workplace.
+
+It is not easy. It will likely take years of hard work.
+
+But is it worth it? Hell yes.
+
+Because at the end of the day, no one will invest in you more than you'll invest in you.
+
+Want to take the first step?
+
+Build an audience here on LinkedIn.
+
+Then build your own side hustle.
+
+Here's your 30-minute per day playbook: https://lnkd.in/et3T_nAQ
+
+Remember:
+
+Your dream job isn't out there.
+
+It's within you."
+
+Post 2: "The ultimate career hack:
+
+Build the company you want to work for.
+
+There's a solopreneur movement right now.
+
+And for good reason.
+
+Think about it:
+
+The majority of people I know wish for:
+
+A boss who values their ideas
+Work that aligns with their passions
+A schedule that fits their personal life
+Why wait for someone else to create that for you?
+
+You have the power to build your ideal workplace.
+
+It is not easy. It will likely take years of hard work.
+
+But is it worth it? Hell yes.
+
+Because at the end of the day, no one will invest in you more than you'll invest in you.
+
+Want to take the first step to building your own business or side hustle here on LinkedIn?
+
+Get started here: https://lnkd.in/e5JPZTHm
+
+Remember:
+
+Your dream job isn't out there.
+
+It's within you."
+
+Post 3: "Slow is the new fast.
+
+Counterintuitive? Maybe.
+
+Powerful? Hell yes.
+
+People are foolishly obsessed with:
+
+- Hustle 'n grind 24/7 • Busy instead of productive • Motion rather than progress
+
+But here's what I've noticed:
+
+The happiest people aren't sprinting. They're pacing this marathon.
+
+They're not doing more. They're doing what matters.
+
+Quality over quantity and impact over busy work.
+
+Remember:
+
+Entrepreneurship is a marathon, not a sprint.
+
+- Build a brand • Build a network • Build a business
+
+And most of all?
+
+Take your time.
+
+The foundation is your brand.
+
+Build it here on LinkedIn.
+
+Here's how 25K+ people have: https://lnkd.in/e56aBp8W
+
+Where can you slow down and focus today?"
+
+Post 4: "The most valuable skill in 2025 won't be learning.
+
+It will be unlearning.
+
+Here are 5 things successful people are actively unlearning:
+
+The 9-5 grind
+Success isn't about hours logged. It's about the impact created.
+
+The "safe" career path
+Job security is an illusion. Skill security is the new safety net.
+
+Perfection before action
+Done is better than perfect. Iterate, don't hesitate.
+
+Network success
+Collaboration beats competition now. Your network is literally your net worth.
+
+Life first, business second
+Forget living to work. Build the life of your dreams, then fill the blanks with business.
+
+I had to unlearn a decade of corporate thinking to become an entrepreneur.
+
+It was uncomfortable. It was necessary. It was worth it.
+
+Now, I show people how to do the same and build their own business here on LinkedIn.
+
+You can watch my full playbook here: https://lnkd.in/eh9pVVuf
+
+What outdated belief are you unlearning?
+
+Share it below."
+
+Post 5: "I see it every single day:
+
+Top 1% performers drowning.
+
+Stuck at some company with no product-market fit, poor management, and zero career path.
+
+Their potential is completely capped because they haven't taken a chance on themselves.
+
+If you're a top performer, you'd make a great solopreneur.
+
+The practical experience you have would fetch 5x on the open market.
+
+And it doesn't have to be either/or.
+
+Start with a small side project.
+
+Do you know how many people want the skills & knowledge you have inside of your head?
+
+There are 4.9B internet-connected people.
+
+Can you find 200 that are interested?
+
+If you think so, put together a 12-18 month roadmap for making "the jump".
+
+Get started while you're employed.
+
+Use your salary and commission as capital to fund your new idea.
+
+You don't even have to act on it.
+
+But having a plan is never a bad thing.
+
+I'd recommend building this all on LinkedIn.
+
+A platform of:
+
+900M+ people
+Tons of motivated readers
+People focused on self-improvement
+Use my simple playbook for building a valuable audience and business here on LinkedIn: https://lnkd.in/ezcFgfM7
+
+Watch. Execute. Report back."
+
+Sabeeka Ashraf Posts:
+
+Post 1: "Linkedin is just a bunch of Linkedin people posting about Linkedin to help you grow your Linkedin so you can help others grow their Linkedin who then sell how to grow on Linkedin.
+
+Repost if you agree. ♻️ 😂"
+
+Post 2: "ChatGPT when you yell at it for the 100th time to:
+
+Make it SHORTER. Make it simpler. Make it less formal. Make it sound human. Make it easy to understand. Explain it to me like I'm an idiot. YOU'RE NOT LISTENING I SAID CONCISE!!!
+
+It feels like a toxic AI relationship at times.
+
+What would you add?"
+
+Post 3: (Note: This is actually by Tasleem Ahmad Fateh) "LinkedIn's biggest night is here 😍 😍
+
+22nd October 2022!
+
+Luke and I will be hosting a LinkedIn Oscars night! 👏
+
+Because we think YOU deserve an award!
+
+(Category and criteria details in comments)
+
+There will be some awesome encouraging categories
+
+Best Post
+Most inspirational post
+Funniest post
+Best networker
+AND There will be some funny categories 😅
+
+Best sob story
+Most boring post
+Thirstiest selfie
+(Please Suggest some categories below as we still haven't finalised)
+
+There will be entertainment and education and loads of free gifts for all!
+
+But there could also be a Will Smith moment....
+
+So don't miss out and Help us with the nominations!
+
+Tag some friends who should win an Oscar below but DON'T tell them which category 😂
+
+Let the Nominations begin!"
+
+Post 4: "Selfies do NOT belong on LinkedIn.
+
+You'll never ever catch me uploading them.
+
+Sharing a selfie is just desperation.
+
+This isn't instagram.
+
+Do better.
+
+JHEEZE."
+
+Post 5: Hitting 15K followers celebration:
+We need to talk.
+
+Because this seriously isn’t cool.
+
+I hit 15K Followers.
+
+*insert soppy speech*
+
+I can lie & say I didn’t expect this but who am I kidding??! 🤣
+
+You lot have given me too much power…
+
+It’s a good thing I’m incredibly humble, funny, amazing, cool & down to earth.
+
+Nah but fr, thank you for following the madness! I love learning & bantering with you all.
+
+Here’s to more convos & mischief, friends.
+
+Sabeeka ❤️
+
+Wes Kao (5 Posts)
+
+Post 1:Managing up - making feedback easy to give:
+Managing up 101: Make it insanely easy to give you feedback. One of my direct reports sent this Slack DM and it's a masterclass in simple, direct communication.
+
+No guessing where to find docs.
+
+No follow-up questions on timing.
+
+No confusion about priority levels.
+
+She made it easy--and in less than 1 hour, I was able to provide feedback, give approval, and remove myself as the bottleneck for her projects.
+
+Make it easy for people to give you what you want.
+
+---
+
+In tomorrow's newsletter, I'm doing a deep dive on hard truths about why your manager isn’t giving you feedback (and what to do about it).
+
+To get it in your inbox at 8am ET, join here: [weskao.com/newsletter](http://weskao.com/newsletter)
+
+Post 2: Taking lead in learning vs waiting for structured teaching:
+My favorite 15 principles for managing up:
+
+1. Focus on the punchline.
+2. Embrace managing up.
+3. Show your thought process.
+4. Flag potential issues.
+5. Bring solutions, not complaints.
+6. Use information hierarchy.
+7. Keep your manager in the loop.
+8. Are you being micromanaged, or do you need to communicate better?
+9. Over-communication might be the right amount.
+10. Proactively assert what to do.
+11. Share your point of view.
+12. Anticipate concerns.
+13. Know when to get out.
+14. Be explicit about what you need.
+15. Expect to manage up forever.
+
+Which one is catching your eye?
+
+In tomorrow's newsletter, I'm publishing my new guide to managing up with 14,500 subscribers. Here's the link to get it in your inbox: [newsletter.weskao.com](http://newsletter.weskao.com/)
+
+Post 3:Newsletter hitting 50K subscribers milestone:
+A milestone: My newsletter hit 50,000 subscribers! Some of you may know this, but I started writing online in 2010. For years, I wrote to a small audience and had no social presence. I pretty much wrote into the void--and I'd do it all over again.
+
+I've learned so much from using the act of writing to sharpen my own thinking. It continues to challenge me every week--honestly it's painful most of the time, but in the best way possible. It's brought incredible people and opportunities into my life. I've realized that writing is like your bat signal: you can put it out into the night sky and see which simpatico people come out of the woodwork.
+
+I'm not that metrics-driven. I didn't connect the dots but this is probably why I didn't quit much sooner lol. Still, I think hitting 50k subscribers is exciting because I always thought it was insanely out of reach. Other people might hit that number, but not me. And now here we are, which is nuts right? If you are drawn to working on your craft, but not quite seeing the results you want, keep going.
+
+It’s an honor to write my newsletter for you every week, and I’m grateful you’re here. Cheers to many more years of learning together.
+
+Post 4: Mixed signals from managers - celebrating behavior you want:
+Manager: “I want you to speak up more.”
+Direct report: “Are you sure?”
+Manager: “Yes, I’m not going to think less of you.”
+Direct report: “Okay, I’d like to tell you about X.”
+Manager: “WTF why couldn’t you just make it work??”
+
+Managers, we have to stop sending mixed signals.
+
+If we tell our team that we want them to be honest, to push back more, to tell us about what they're struggling with...
+
+We have to react positively. We have to celebrate the behavior we want to see.
+
+Most people are wired to avoid conflict. If "speaking up with my manager" involves conflict, they will wait until the last moment to share if a project is off track or if they've made a mistake.
+
+Celebrating the behavior you want to see does NOT mean agreeing with or condoning what your team member did. It's simply rewarding the fact that they spoke up about it, which is what you want them to do.
+
+🚫 “Why couldn’t you just do this on your own?"
+
+✅ "Hmm this is tough, but I'm glad you flagged this early. This gives us more time to figure out a solution. What do you think we should do next?"
+
+One is blaming, shaming, and unproductive. The other shows I'm not going to solve your problems for you, but I'm going to be here as a thought partner and we're on the same team.
+
+---
+
+I’m writing more about this in an upcoming newsletter. To get regular updates, see the link in my bio.
+Post 5: Duplicate of the mixed signals post:
+Many things that look intuitive and simple actually take huge amounts of work behind the scenes. I think about this every time I write my newsletter. My usual thought is, “I bet people would be shocked at how many hours this took.”
+
+It’s whatever number of hours you think is a lot, then multiply that by three. I used to be embarrassed about this, and still kind of am, but am increasingly open about it.
+
+Because here’s the thing: Excellence takes time.
+
+As much as we want to rush it, there’s a certain pace with creativity and problem-solving that can’t always happen on demand.
+
+I am tired of “professional managers” who have never built The Thing—whatever The Thing is: compelling copy, intuitive design, an engaging program, etc.
+
+If you haven’t built it, it’s natural for you to think, “This looks simple. Why is it taking so long?”
+
+This is why I believe player-coaches are so important. We need managers and leaders who have built The Thing themselves, because they recognize that things take time.
+
+The uncomfortable reality in our speed-obsessed world is:
+
+Quality takes time.
+
+Getting it right takes time.
+
+Craft takes time.
+
+Developing insights takes time.
+
+Connecting dots takes time.
+
+Obviously, I’m not saying to spend your time indiscriminately, or to use this as an excuse to move slowly. And to be clear, you can spend time, and still create mediocre work! I don’t blindly equate time spent with excellence.
+
+But when you see something really good, assume it took time. Don’t rush to judge yourself for being too slow. Don’t be disappointed when there’s no short cut.
+
+You’re probably not too slow. You probably have unrealistic expectations about how long it takes to make stuff really good.
+
+---
+
+If you want thoughtful, practical insights about being a hands-on operator and leader, check out my newsletter: [weskao.com/newsletter](http://weskao.com/newsletter)
