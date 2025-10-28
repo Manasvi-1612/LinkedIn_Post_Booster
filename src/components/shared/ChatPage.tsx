@@ -6,6 +6,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
+import { Copy, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 
 interface Message {
     id: number
@@ -58,6 +60,43 @@ const ChatPage = () => {
         setMessages([])
     }
 
+    const handleCopy = async (text: string) => {
+        await navigator.clipboard.writeText(text);
+        toast.success("Copied to clipboard!");
+    };
+
+    const handleRetry = async (index: number) => {
+        const targetMessage = messages[index - 1]; // user message before assistant
+
+        if (!targetMessage || targetMessage.role !== "user") {
+            toast.error("No user message found for retry.");
+            return;
+        }
+
+        const updatedMessages = messages.slice(0, index); // everything before this assistant
+        setMessages(updatedMessages);
+
+        const res = await fetch("/api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                messages: updatedMessages,
+                model: "gemini-2.5-flash", // use fallback model
+            }),
+        });
+
+        const data = await res.json();
+
+        const newAssistantMessage: Message = {
+            id: Date.now(),
+            role: "assistant",
+            content: data.message.content,
+        };
+
+        setMessages((prev) => [...prev, newAssistantMessage]);
+    };
+
+
     return (
         <div className="flex h-screen bg-background text-foreground overflow-hidden">
             <div className="w-64 border-r flex flex-col">
@@ -86,19 +125,47 @@ const ChatPage = () => {
             <div className="flex-1 flex flex-col">
                 <div className="flex-1 overflow-y-auto p-6">
                     <div className="space-y-4">
-                        {messages.map((msg) => (
-                            <Card
-                                key={msg.id}
-                                className={cn(
-                                    "max-w-[80%] p-3",
-                                    msg.role === "user"
-                                        ? "ml-auto bg-primary text-primary-foreground"
-                                        : "mr-auto"
+                        {messages.map((msg, index) => (
+                            <div key={msg.id} className="flex flex-col gap-1">
+                                <Card
+                                    className={cn(
+                                        "max-w-[80%] p-3",
+                                        msg.role === "user"
+                                            ? "ml-auto bg-primary text-primary-foreground"
+                                            : "mr-auto"
+                                    )}
+                                >
+                                    <CardContent className="p-0 whitespace-pre-line">
+                                        {msg.content}
+                                    </CardContent>
+                                </Card>
+
+                                {msg.role === "assistant" && (
+                                    <div className="flex items-center gap-2 ml-2 mt-1">
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                                            onClick={() => handleRetry(index)}
+                                        >
+                                            <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                                            Retry
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                                            onClick={() => handleCopy(msg.content)}
+                                        >
+                                            <Copy className="h-3.5 w-3.5 mr-1" />
+                                            Copy
+                                        </Button>
+                                    </div>
                                 )}
-                            >
-                                <CardContent className="p-0 whitespace-pre-line">{msg.content}</CardContent>
-                            </Card>
+                            </div>
                         ))}
+
+
                     </div>
                 </div>
 
@@ -109,9 +176,16 @@ const ChatPage = () => {
                         placeholder="Send a message..."
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" && !e.shiftKey) {
+                                e.preventDefault();
+                                handleSend();
+                            }
+                        }}
                         className="resize-none"
                         rows={2}
                     />
+
                     <Button onClick={handleSend} disabled={!input.trim()}>
                         Send
                     </Button>
