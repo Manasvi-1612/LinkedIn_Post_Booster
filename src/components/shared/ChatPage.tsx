@@ -8,6 +8,8 @@ import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import { Copy, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
+
 
 interface Message {
     id: number
@@ -20,38 +22,46 @@ const ChatPage = () => {
     const [input, setInput] = useState("")
     const [chats, setChats] = useState<{ id: number; title: string }[]>([])
     const [activeChat, setActiveChat] = useState<number | null>(null)
+    const [loading, setLoading] = useState(false);
 
     const handleSend = async () => {
-        if (!input.trim()) return
+        if (!input.trim()) return;
 
         const newMessage: Message = {
             id: Date.now(),
             role: "user",
             content: input,
+        };
+
+        const updatedMessages = [...messages, newMessage];
+        setMessages(updatedMessages);
+        setInput("");
+        setLoading(true); // show skeleton
+
+        try {
+            const res = await fetch("/api/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ messages: updatedMessages }),
+            });
+
+            const data = await res.json();
+
+            const assistantMessage: Message = {
+                id: Date.now() + 1,
+                role: "assistant",
+                content: data.message.content,
+            };
+
+            setMessages((prev) => [...prev, assistantMessage]);
+        } catch (err) {
+            console.error(err);
+            toast.error("Failed to get response from AI.");
+        } finally {
+            setLoading(false); // hide skeleton
         }
+    };
 
-        const updatedMessages = [...messages, newMessage]
-        setMessages(updatedMessages)
-        setInput("")
-
-        const res = await fetch("/api/generate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ messages: updatedMessages })
-        })
-
-        const data = await res.json()
-
-        console.log("data", data)
-
-        const assistantMessage: Message = {
-            id: Date.now() + 1,
-            role: "assistant",
-            content: data.message.content,
-        }
-
-        setMessages(prev => [...prev, assistantMessage])
-    }
 
     const handleNewChat = () => {
         const newChatId = Date.now()
@@ -165,8 +175,20 @@ const ChatPage = () => {
                             </div>
                         ))}
 
-
+                        {/* Skeleton loader */}
+                        {loading && (
+                            <div className="flex flex-col gap-1 mr-auto">
+                                <Card className="max-w-[80%] mr-auto p-3">
+                                    <CardContent className="p-0 space-y-2 animate-pulse">
+                                        <Skeleton className="h-4 w-[250px]" />
+                                        <Skeleton className="h-4 w-[200px]" />
+                                        <Skeleton className="h-4 w-[180px]" />
+                                    </CardContent>
+                                </Card>
+                            </div>
+                        )}
                     </div>
+
                 </div>
 
                 <Separator />
