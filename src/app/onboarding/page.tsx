@@ -62,9 +62,17 @@ const Page = () => {
                                 <Button type="submit" disabled={isLoading}>
                                     Continue
                                 </Button>
-                                <Button variant="outline" type="button">
+                                <Button
+                                    variant="outline"
+                                    type="button"
+                                    onClick={() => {
+                                        document.cookie = "skip_user=true; path=/; max-age=86400"; 
+                                        router.push("/");
+                                    }}
+                                >
                                     Skip for now
                                 </Button>
+
                             </div>
                         </form>
                     </CardContent>

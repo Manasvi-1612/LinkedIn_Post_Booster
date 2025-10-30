@@ -1,10 +1,12 @@
 "use server";
+
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import fs from "fs";
 import path from "path";
 import { dbConnect } from "@/lib/db";
 import { UserModel } from "@/models/user";
-import { cookies } from "next/headers";
+import { ConversationModel } from "@/models/conversation";
 import { GoogleGenAI } from "@google/genai";
 
 const genAI = new GoogleGenAI({
@@ -13,31 +15,8 @@ const genAI = new GoogleGenAI({
 
 const getUser = async (publicId: string) => {
   await dbConnect();
-  const user = await UserModel.findOne({ publicId });
-  return user;
+  return await UserModel.findOne({ publicId });
 };
-
-// const OpenRouter = async (fullMessages: any) => {
-//   const response = await fetch(
-//     "https://openrouter.ai/api/v1/chat/completions",
-//     {
-//       method: "POST",
-//       headers: {
-//         Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-//         "Content-Type": "application/json",
-//       },
-//       body: JSON.stringify({
-//         model: "openai/gpt-oss-20b:free", // free/cheap model
-//         messages: fullMessages,
-//       }),
-//     }
-//   );
-
-//   const data = await response.json();
-//   const content = data.choices?.[0]?.message?.content || "";
-
-//   return content;
-// };
 
 async function Gemini(fullMessages: any, modelName = "gemini-2.5-pro") {
   const contents = fullMessages.map((msg: any) => ({
@@ -85,26 +64,25 @@ async function Gemini(fullMessages: any, modelName = "gemini-2.5-pro") {
 }
 
 export async function POST(req: Request) {
-  const cookieStore = cookies();
-  const publicId = (await cookieStore).get("public_id")?.value;
+  try {
+    const cookieStore = cookies();
+    const publicId = (await cookieStore).get("public_id")?.value;
+    const skipUser = (await cookieStore).get("skip_user")?.value;
 
-  if (!publicId) {
-    return NextResponse.json(
-      { error: "No public_id found in cookies" },
-      { status: 401 }
-    );
-  }
+    const { messages, model = "gemini-2.5-pro", chatId } = await req.json();
+    await dbConnect();
 
-  const user = await getUser(publicId);
+    const filePath = path.join(process.cwd(), "data", "creators_posts.txt");
+    const creatorContext = fs.readFileSync(filePath, "utf-8");
 
-  if (!user) {
-    return NextResponse.json({ error: "User not found" }, { status: 404 });
-  }
+    let SYSTEM_PROMPT = "";
 
-  const filePath = path.join(process.cwd(), "data", "creators_posts.txt");
-  const creatorContext = fs.readFileSync(filePath, "utf-8");
+    if (publicId) {
+      const user = await getUser(publicId);
+      if (!user)
+        return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-  const SYSTEM_PROMPT = `
+      SYSTEM_PROMPT = `
 CORE OBJECTIVE:
 Write a professional, human-like LinkedIn post inspired by top creators.
 Avoid markdown, asterisks, or unless natural in tone.
@@ -128,25 +106,95 @@ POST RULES:
 - Tone should feel thoughtful, authentic, and conversational.
 - End with a clear, engaging question or call to action.
 `;
+    } else if (skipUser) {
+      SYSTEM_PROMPT = `CORE OBJECTIVE:
+Write a professional, human-like LinkedIn post inspired by top creators.
+Avoid markdown, asterisks, or unless natural in tone.
+Ensure the final text includes proper paragraph spacing and clear structure.
 
-  const { messages, model = "gemini-2.5-pro" } = await req.json();
+REFERENCE CREATOR STYLES:
+${creatorContext}
 
-  const fullMessages = [
-    { role: "system", content: SYSTEM_PROMPT },
-    ...messages,
-  ];
+POST RULES:
+- Give the linkedin post only no other extra thing
+- Use plain text only. No markdown (**bold**, *, #, etc.).
+- Use line breaks between sections or ideas.
+- Use 2-3 relevant hashtags.
+- Tone should feel thoughtful, authentic, and conversational.
+- End with a clear, engaging question or call to action.
+`;
+    }
 
-  console.log("fullMessages", fullMessages);
+    const fullMessages = [
+      { role: "system", content: SYSTEM_PROMPT },
+      ...messages,
+    ];
 
-  const content = await Gemini(fullMessages, model);
-  const cleanContent = content
-    .replace(/\*\*(.*?)\*\*/g, "$1") // remove bold
-    .replace(/\*(.*?)\*/g, "$1") // remove italics
-    .replace(/^#\s+/gm, "") // remove markdown-style headings only (e.g. "# Title")
-    .replace(/\n{3,}/g, "\n\n") // normalize spacing
-    .trim();
+    console.log(fullMessages);
 
-  return NextResponse.json({
-    message: { role: "assistant", content: cleanContent },
-  });
+    const content = await Gemini(fullMessages, model);
+    const cleanContent = content
+      .replace(/\*\*/g, "")
+      .replace(/^#\s+/gm, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+
+    if (!cleanContent || cleanContent === "No response generated.") {
+      return NextResponse.json({
+        message: { role: "assistant", content: "No valid response generated." },
+      });
+    }
+
+    if (!publicId) {
+      return NextResponse.json({
+        message: { role: "assistant", content: cleanContent },
+      });
+    }
+
+    let conversation = chatId ? await ConversationModel.findById(chatId) : null;
+
+    if (!conversation) {
+      conversation = await ConversationModel.create({
+        userPublicId: publicId,
+        title: "New Chat",
+        messages: [],
+      });
+    }
+
+    conversation.messages.push(...messages.slice(-1), {
+      role: "assistant",
+      content: cleanContent,
+    });
+
+    if (
+      conversation.title === "New Chat" &&
+      conversation.messages.length >= 2
+    ) {
+      const firstUserMessage = conversation.messages[0].content.slice(0, 80);
+      const titlePrompt = [
+        {
+          role: "system",
+          content:
+            "Create a short 3-6 word title for this conversation. Title of the conversation should be in plain text No markdown (**bold**, *, #, etc.)",
+        },
+        { role: "user", content: firstUserMessage },
+      ];
+      const titleResp = await Gemini(titlePrompt, "gemini-2.0-flash");
+      conversation.title = titleResp.replace(/["\n]/g, "").trim() || "New Chat";
+    }
+
+    await conversation.save();
+
+    return NextResponse.json({
+      message: { role: "assistant", content: cleanContent },
+      chatId: conversation._id.toString(),
+      title: conversation.title,
+    });
+  } catch (err) {
+    console.error("Error in /api/generate:", err);
+    return NextResponse.json(
+      { error: "Failed to generate content" },
+      { status: 500 }
+    );
+  }
 }
