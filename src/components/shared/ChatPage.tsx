@@ -243,7 +243,7 @@ const ChatPage = ({ isGuest, initchats }: { isGuest: boolean, initchats: Chat[] 
 
                 <div className="p-4 border-t flex items-center gap-2">
                     <Textarea
-                        placeholder="Send a message..."
+                        placeholder="Tell me about your post..."
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={(e) => {
