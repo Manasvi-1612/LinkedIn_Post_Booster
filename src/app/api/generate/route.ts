@@ -18,7 +18,7 @@ const getUser = async (publicId: string) => {
   return await UserModel.findOne({ publicId });
 };
 
-async function Gemini(fullMessages: any, modelName = "gemini-2.5-pro") {
+async function Gemini(fullMessages: any, modelName = "gemini-2.5-flash") {
   const contents = fullMessages.map((msg: any) => ({
     role: msg.role === "assistant" ? "model" : "user",
     parts: [{ text: msg.content }],
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     const publicId = (await cookieStore).get("public_id")?.value;
     const skipUser = (await cookieStore).get("skip_user")?.value;
 
-    const { messages, model = "gemini-2.5-pro", chatId } = await req.json();
+    const { messages, model = "gemini-2.5-flash", chatId } = await req.json();
     await dbConnect();
 
     const filePath = path.join(process.cwd(), "data", "creators_posts.txt");

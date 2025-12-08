@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
 
 // export function middleware(request: NextRequest) {
 //   const { pathname, origin } = request.nextUrl;
@@ -24,6 +23,6 @@ import type { NextRequest } from "next/server";
 //   matcher: ["/", "/onboarding"], // apply only to these routes
 // };
 
-export function middleware(request: NextRequest) {
+export function middleware() {
   return NextResponse.next();
 }
