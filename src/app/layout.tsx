@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Playfair_Display, Source_Sans_3 } from "next/font/google"
 import "./globals.css"
 import { cn } from "@/lib/utils"
+import { Toaster } from "@/components/ui/sonner"
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -28,13 +29,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body
         className={cn(
-          "min-h-screen bg-background text-foreground antialiased",
           sourceSans.variable,
           playfair.variable,
           "font-sans",
         )}
       >
-        {children}
+        <main className="min-h-screen bg-background text-foreground antialiased">{children}</main>
+        <Toaster />
       </body>
     </html>
   )
