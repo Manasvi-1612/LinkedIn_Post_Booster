@@ -179,7 +179,7 @@ POST RULES:
         },
         { role: "user", content: firstUserMessage },
       ];
-      const titleResp = await Gemini(titlePrompt, "gemini-2.0-flash");
+      const titleResp = await Gemini(titlePrompt, "gemini-2.5-flash-lite");
       conversation.title = titleResp.replace(/["\n]/g, "").trim() || "New Chat";
     }
 
